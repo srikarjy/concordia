@@ -14,6 +14,7 @@ flowchart TD
   Q --> W[Isolated CPU worker]
   W --> CORE[Analysis and checks]
   CORE --> AR[(Artifact store)]
+  CORE --> C[Versioned credibility checks]
   API --> AR
   API --> L[Optional explanation adapter]
   L --> AR
@@ -39,7 +40,7 @@ infra/                    Compose, proxy, CI
 
 ## Data persistence
 
-`projects`, `memberships`, `datasets`, `quality_reports`, `acknowledgements`, `analysis_plans`, `runs`, `jobs`, `artifacts`, `findings`, `evidence_bundles`, `explanations`, `audit_events`. Foreign-key references include project ownership; unique constraints on idempotency tuple and relevant digest; append-only logical audit events. SQLite WAL and migration-managed schema, single writer/worker for local MVP; Phase 2 persists plans/runs/results through the existing generic local record adapter; Postgres optional when concurrency justifies it. Use UTC wall time and monotonic runtime measurements.
+`projects`, `memberships`, `datasets`, `quality_reports`, `acknowledgements`, `analysis_plans`, `runs`, `jobs`, `artifacts`, `findings`, `evidence_bundles`, `explanations`, `audit_events`. Foreign-key references include project ownership; unique constraints on idempotency tuple and relevant digest; append-only logical audit events. SQLite WAL and migration-managed schema, single writer/worker for local MVP; Phase 2 persists plans/runs/results through the existing generic local record adapter; Phase 3 persists versioned findings and blocked-run diagnostics through the same adapter; Postgres optional when concurrency justifies it. Use UTC wall time and monotonic runtime measurements.
 
 Artifacts stored separately under managed IDs, never user-supplied path. Save canonical metadata and hash bytes; normalize deterministic JSON serialization (sorted keys, no NaN). Preserve original and normalized input digests. Atomically commit file + record via staged write and recovery reconciliation. Hash alone is not tamperproof: for higher assurance use protected signing keys and restricted audit storage, not claims of immutability solely from a hash chain.
 

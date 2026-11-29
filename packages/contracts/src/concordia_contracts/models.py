@@ -169,6 +169,17 @@ class ResultRow(Contract):
     limitation: str | None = Field(default=None, max_length=1000)
 
 
+class Finding(Contract):
+    finding_id: UUID
+    check_id: str = Field(min_length=1, max_length=120)
+    check_version: str = Field(min_length=1, max_length=40)
+    severity: Literal["info", "warning", "block"]
+    reason: str = Field(min_length=1, max_length=1000)
+    evidence_refs: tuple[str, ...] = ()
+    limitation: str = Field(min_length=1, max_length=1000)
+    suggested_review: str = Field(min_length=1, max_length=1000)
+
+
 class EvidenceBundle(Contract):
     bundle_id: UUID
     run_id: UUID
@@ -180,6 +191,23 @@ class EvidenceBundle(Contract):
     provenance: dict[str, str] = Field(default_factory=dict)
     limitations: tuple[str, ...] = ()
     bundle_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class EvaluationResult(Contract):
+    protocol_id: str = Field(min_length=1, max_length=120)
+    protocol_version: str = Field(min_length=1, max_length=40)
+    fixture_set: Literal["development", "held_out"]
+    cases: int = Field(ge=0)
+    expected_blocks: int = Field(ge=0)
+    detected_blocks: int = Field(ge=0)
+    precision: float = Field(ge=0, le=1)
+    recall: float = Field(ge=0, le=1)
+    false_positives: int = Field(ge=0)
+    missed_blocking_cases: int = Field(ge=0)
+    runtime_ms: float = Field(ge=0)
+    peak_memory_kb: int = Field(ge=0)
+    limitations: tuple[str, ...] = ()
+    result_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
 class ErrorBody(Contract):

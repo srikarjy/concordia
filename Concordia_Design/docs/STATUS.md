@@ -4,7 +4,7 @@
 
 - Scope reconciliation completed on 2026-11-29.
 - ADR-0001 records the approved multi-omics and ML direction.
-- Phase 0 completed previously; Phase 1 intake is now implemented and audited on 2026-11-29. Phases 2–7 are not advanced by this change.
+- Phase 0 completed previously; Phases 1 and 2 are implemented and audited. Phase 3 credibility checks and the frozen evaluation harness are implemented and audited on 2026-11-29. Phases 4–7 remain unadvanced.
 - Existing Concordia, BioLab MCP, GlucoPulse, and CellForge repositories are not used or modified.
 
 ## Scope decision
@@ -15,8 +15,8 @@ Concordia is a CPU-first observational multi-omics cohort analysis product for p
 
 - Phase 1: authenticated project creation, durable safe CSV/Parquet intake, declared modality specs, explicit availability and missingness masks, source/license metadata, original/normalized provenance hashes, missingness quality ledger, target-leakage guard, and restart-safe normalized artifacts.
 - Phase 2: implemented and audited on 2026-11-29. Phase 3 and later remain unadvanced.
-- Phase 3: not audited or advanced in this Phase 1 change.
-- Phase 4: not audited or advanced in this Phase 1 change.
+- Phase 3: implemented and audited on 2026-11-29. Versioned checks gate publication and the operator-only evaluation endpoint uses frozen development and held-out synthetic fixtures.
+- Phase 4: not advanced; export and explanation work remains deferred.
 - Phase 5: not advanced; Phase 1 upload/project boundary was corrected in the existing static workflow.
 - Phase 6: not audited or advanced in this Phase 1 change.
 - Phase 7: not audited or advanced in this Phase 1 change.
@@ -71,6 +71,44 @@ Concordia is a CPU-first observational multi-omics cohort analysis product for p
 - Phase 2 limitations: cancellation is cooperative at the local run boundary; distributed leases, hard-kill recovery, statistical credibility checks, and real-cohort validation remain later-phase work. The tiny synthetic fixture is not biological evidence.
 - ECC trash-guard review: the installed hook is unavailable because `trash-guard.py` imports `protected_paths` from its missing `rstack/tools/` location while the module is packaged only under sibling `rstack/harness/`. Direct hook execution was manually checked with the harness path supplied, including deletion triage and body execution; the installed hook tests/source were reviewed. The host hook remains fail-open and was not changed because it is outside this repository.
 
+## Phase 3 acceptance audit
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Versioned, independently interpretable credibility findings | Implemented | `packages/core/src/concordia_core/credibility.py`; `Finding` contract; `tests/test_phase3_credibility.py` |
+| Missingness disclosure and acknowledged-warning preservation | Implemented | `CRED-MISSINGNESS-DISCLOSURE`; acknowledged missingness remains `warning`; blocked findings never become passes |
+| Cohort/unit consistency and invalid split/leakage checks | Implemented | `CRED-COHORT-UNIT-CONSISTENCY`, `CRED-SPLIT-LEAKAGE`; seeded held-out faults |
+| Insufficient metadata and unsupported conclusion checks | Implemented | `CRED-METADATA-COMPLETENESS`, `CRED-UNSUPPORTED-CONCLUSION`; seeded development/held-out faults |
+| Denominator/result mismatch and input/version/hash checks | Implemented | `CRED-DENOMINATOR-MATCH`, `CRED-INPUT-VERSION`, `CRED-RESULT-HASH`; tamper and wrong-hash tests |
+| Reproducibility completeness and unavailable-rule refusal | Implemented | `CRED-REPRODUCIBILITY`, rule-availability gate, restart and incomplete-manifest tests |
+| Fail-closed publication and suppressed-data behavior | Implemented | blocked runs expose empty results/no evidence and retain non-sensitive finding reasons only |
+| Documented findings and evaluation API | Implemented | `GET /api/v1/runs/{id}/findings`, `POST /api/v1/evaluations`; operator-role authorization and response-contract test |
+| Frozen development/regression and held-out protocol | Implemented | `Concordia_Design/evaluation/phase3-protocol.json`; separate fixture manifests under `tests/fixtures/phase3/` |
+| Detection evaluation versus deterministic checklist baseline | Measured | Development: 6 cases, 5 blocking, precision 1.0, recall 1.0, 0 false positives, 0 missed; held-out: 4 cases, 3 blocking, precision 1.0, recall 1.0, 0 false positives, 0 missed. Baseline detected 5/5 development faults and 0/3 held-out faults. |
+| Evaluation runtime and memory | Measured | `run_frozen_evaluation`: development 0.344 ms / 43,008 KB; held-out 0.142 ms / 43,072 KB on the local Python 3.13 CPU environment; measurements are machine-specific |
+
+### Phase 3 reproduction commands
+
+```bash
+export UV_CACHE_DIR="$PWD/.uv-cache"
+uv sync --locked
+uv run pytest -q tests/test_phase3_credibility.py
+uv run python -c 'from concordia_core import run_frozen_evaluation; import json; print(json.dumps({k: run_frozen_evaluation(k) for k in ("development", "held_out")}, indent=2, sort_keys=True))'
+uv run ruff check packages services tests scripts
+uv run mypy packages services
+uv run alembic upgrade head
+uv run alembic current
+uv run pip-audit --strict
+docker build --tag concordia:phase3-local .
+```
+
+### Phase 3 limitations and unproven claims
+
+- The evaluation cases are frozen synthetic fault fixtures, not biological validation or evidence of population performance.
+- The deterministic checklist baseline is intentionally simple and was not tuned on held-out cases; its zero held-out detections are reported as a failure, not hidden.
+- Rule findings establish consistency and provenance gates over the artifacts they inspect; they do not establish causality, clinical utility, or scientific novelty.
+- Hosted RBAC, signed artifact attestations, distributed jobs, and later evidence/LLM or frontend phases remain out of scope.
+
 ## Next ticket
 
-P3-01 — credibility checks and evaluation harness, after owner review of the Phase 2 acceptance evidence.
+P4-01 — export bundle and template, after owner review of the Phase 3 acceptance evidence.

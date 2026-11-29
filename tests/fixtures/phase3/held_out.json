@@ -1,0 +1,10 @@
+{
+  "fixture_set": "held_out",
+  "seed": 17,
+  "cases": [
+    {"case_id": "heldout-valid", "fault": null, "expected_block": false},
+    {"case_id": "heldout-unsupported-conclusion", "fault": "conclusion", "expected_block": true},
+    {"case_id": "heldout-unit-inconsistency", "fault": "units", "expected_block": true},
+    {"case_id": "heldout-rule-unavailable", "fault": "rules", "expected_block": true}
+  ]
+}

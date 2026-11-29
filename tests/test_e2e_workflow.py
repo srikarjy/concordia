@@ -88,7 +88,7 @@ def test_complete_synthetic_journey() -> None:
         )
         assert approved.status_code == 200
         run = client.post(
-            "/api/v1/runs", headers={**headers, "Idempotency-Key": "phase2-e2e-run-1"},
+            "/api/v1/runs", headers={**headers, "Idempotency-Key": f"phase2-e2e-{project_id}"},
             json={"plan_id": plan.json()["plan_id"]},
         )
         assert run.status_code == 202

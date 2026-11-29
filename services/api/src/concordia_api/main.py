@@ -13,6 +13,7 @@ from concordia_core import (
     FakeWorker,
     ScopeViolation,
     WorkflowError,
+    run_frozen_evaluation,
 )
 from concordia_storage import SQLiteIngestionRepository, SQLiteMetadataStore
 from fastapi import (
@@ -86,6 +87,13 @@ class ExplanationRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
 
 
+class EvaluationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    fixture_set: Literal["development", "held_out"]
+    protocol_id: str = "concordia-credibility-v1"
+
+
 class AcknowledgementRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -98,6 +106,14 @@ def require_local_token(x_concordia_token: Annotated[str | None, Header()] = Non
     if x_concordia_token != expected:
         raise HTTPException(status_code=401, detail="authentication required")
     return x_concordia_token
+
+
+def require_operator_role(
+    x_concordia_role: Annotated[str | None, Header()] = None,
+) -> str:
+    if x_concordia_role != "operator":
+        raise HTTPException(status_code=403, detail="operator authorization required")
+    return x_concordia_role
 
 
 def _error(code: str, message: str, status_code: int) -> JSONResponse:
@@ -305,6 +321,16 @@ def get_results(run_id: UUID) -> object:
 @app.get("/api/v1/runs/{run_id}/findings", dependencies=[Depends(require_local_token)])
 def get_findings(run_id: UUID) -> object:
     return workflow.get_run(run_id).findings
+
+
+@app.post(
+    "/api/v1/evaluations",
+    dependencies=[Depends(require_local_token), Depends(require_operator_role)],
+)
+def run_evaluation(request: EvaluationRequest) -> object:
+    if request.protocol_id != "concordia-credibility-v1":
+        raise HTTPException(status_code=422, detail="evaluation protocol is unavailable")
+    return run_frozen_evaluation(request.fixture_set)
 
 
 @app.get("/api/v1/runs/{run_id}/manifest", dependencies=[Depends(require_local_token)])

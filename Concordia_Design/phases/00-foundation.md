@@ -7,7 +7,7 @@
 1. Establish monorepo: `apps/web`, `services/api`, `packages/contracts`, `packages/core`, `tests/fixtures`, `docs`, `infra`.
 2. Initialize Python 3.12 + uv, TypeScript + pnpm, pre-commit, Ruff, mypy, pytest, ESLint. Lock dependencies; record architecture decisions (ADRs).
 3. Implement shared Pydantic types: `Project`, `ModalitySpec`, `DatasetManifest`, `QualityReport`, `AnalysisPlan`, `Run`, `EvidenceBundle`, `ErrorEnvelope` (see API specification). Contracts must represent modality availability, feature provenance, prediction target, calibration policy and not-estimable reasons without embedding model logic. Commit OpenAPI snapshot and versioned schema examples.
-4. Local backend skeleton with health/readiness, SQLite migrations, filesystem artifact adapter, and fake worker. Create a deterministic synthetic aggregate fixture only.
+4. Local backend skeleton with health/readiness, SQLite migrations, filesystem artifact adapter, and fake worker. Create a deterministic synthetic multi-omics cohort/sample fixture only.
 5. Set CI: lint, types, unit tests, schema-diff check, dependency audit, secret scan, container build. Tests must not need internet.
 
 ## Stack and interface

@@ -12,7 +12,7 @@
 
 ## Stack and interface
 
-Python, NumPy, SciPy, statsmodels (only methods appropriate to aggregate data), Polars, PyArrow; SQLite durable jobs for local MVP, bounded worker subprocess. `POST /api/v1/analysis-plans`, `POST /api/v1/analysis-plans/{id}/approve`, `POST /api/v1/runs` (202), `GET /api/v1/runs/{id}`, `GET /api/v1/runs/{id}/results`. Typed internal method registry; artifact reads by ID, not arbitrary path.
+Python, NumPy, SciPy, statsmodels (only methods appropriate to observational derived-feature cohort/sample data), Polars, PyArrow; SQLite durable jobs for local MVP, bounded worker subprocess. `POST /api/v1/analysis-plans`, `POST /api/v1/analysis-plans/{id}/approve`, `POST /api/v1/runs` (202), `GET /api/v1/runs/{id}`, `GET /api/v1/runs/{id}/results`. Typed internal method registry; artifact reads by ID, not arbitrary path.
 
 ## Guardrails and testing
 

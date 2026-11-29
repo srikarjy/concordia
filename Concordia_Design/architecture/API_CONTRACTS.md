@@ -22,6 +22,7 @@ All identifiers are opaque UUIDs, timestamps UTC ISO-8601, byte digests SHA-256 
 | GET `/api/v1/runs/{id}/results` | cursor, limit | authorized summaries 200 | member |
 | GET `/api/v1/runs/{id}/manifest` | none | provenance manifest 200 | member |
 | GET `/api/v1/runs/{id}/findings` | severity filter | report 200 | member |
+| POST `/api/v1/evaluations` | frozen fixture set and protocol ID | evaluation result 200 | operator only |
 | GET `/api/v1/runs/{id}/evidence` | none | published bundle metadata 200 | member |
 | GET `/api/v1/runs/{id}/report` | format | report 200 | member |
 | POST `/api/v1/runs/{id}/explanations` | bounded question | validated explanation 200/202 | member + policy |
@@ -34,7 +35,7 @@ All identifiers are opaque UUIDs, timestamps UTC ISO-8601, byte digests SHA-256 
   "schema_version": "1.0",
   "dataset_id": "uuid",
   "project_id": "uuid",
-  "data_category": "synthetic_aggregate",
+  "data_category": "synthetic_multiomics",
   "source_label": "demo fixture",
   "license": "fixture-license",
   "original_sha256": "<hex>",
@@ -51,7 +52,7 @@ All identifiers are opaque UUIDs, timestamps UTC ISO-8601, byte digests SHA-256 
 
 `RunManifest`: run and plan IDs, input artifact ID/hash, plan hash, registered method ID/version, source commit, lock digest, runtime, peak memory, terminal status, result/diagnostic artifact IDs and hashes, split/calibration/missing-modality manifests, limitations, manifest digest, and creation time. `RunManifest` is published only after result and diagnostic artifacts are written and verified.
 
-`ResultRow`: evidence ID, metric, value or null, unit, denominator or null, uncertainty bounds or null, uncertainty method or null, calibration status or null, modality mask or null, applicability status, evidence artifact ID. Never substitute zero for missing. `Finding`: finding ID, check ID/version, severity, message, evidence IDs, limitation. `EvidenceBundle`: bundle ID, run ID, manifest digest, source and result refs, findings, approved chart specs, provenance, calibration and missing-modality summaries, limitations, bundle digest. `Explanation`: source bundle ID, provider/model version, claim array, verified evidence IDs, validation status, fallback status.
+`ResultRow`: evidence ID, metric, value or null, unit, denominator or null, uncertainty bounds or null, uncertainty method or null, calibration status or null, modality mask or null, applicability status, evidence artifact ID. Never substitute zero for missing. `Finding`: stable finding ID, check ID/version, severity, reason, evidence references, limitation, and suggested review. Acknowledgement of a Phase 1 warning never changes a Phase 3 finding to a pass. `EvidenceBundle`: bundle ID, run ID, manifest digest, source and result refs, findings, approved chart specs, provenance, calibration and missing-modality summaries, limitations, bundle digest. `EvaluationResult`: frozen protocol ID/version, fixture set, precision/recall, false positives, missed blocking cases, runtime, memory, limitations, and result digest. `Explanation`: source bundle ID, provider/model version, claim array, verified evidence IDs, validation status, fallback status.
 
 ## Error envelope
 

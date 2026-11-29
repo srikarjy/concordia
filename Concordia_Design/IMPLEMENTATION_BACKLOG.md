@@ -20,7 +20,7 @@
 
 ## Proposed owner decisions
 
-- Scope: retrospective, aggregate noninfectious human observational data, CPU-only. Keep others out of launch.
+- Scope: retrospective noninfectious human observational cohort/sample tables with derived multi-omics feature blocks; aggregate data remains permitted, CPU-only. Keep others out of launch.
 - Choose a single representative use case and initial fixture before designing many methods. Recommended: synthetic observational multi-omics cohort table with explicit modality blocks, missing-modality masks, leakage traps, quality metadata and calibrated uncertainty targets.
 - Define the first registered ML method as a small CPU baseline plus modality-adaptive gated fusion; treat novelty as an evaluation hypothesis until related-work review and held-out results support a claim.
 - Implement template-first, then evaluate LLM incrementally. A small model is not a prerequisite for shipping.
@@ -29,4 +29,4 @@
 
 ## Recommended first demonstration
 
-In a short portfolio video: import synthetic aggregate cohort table → show missingness warning → plan review → run → show interval/limitations → inspect provenance → export → retrieve approved summary via MCP (if tested). Show tests, hardware runtime and failure handling; distinguish planned and measured capabilities.
+In a short portfolio video: import a synthetic multi-omics cohort table → show explicit missingness warning → plan review → run → show interval/limitations → inspect provenance → export → retrieve an approved summary via MCP (if tested). Show tests, hardware runtime and failure handling; distinguish planned and measured capabilities.

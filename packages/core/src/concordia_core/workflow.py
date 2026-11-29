@@ -34,6 +34,8 @@ from concordia_contracts import (
     WarningRecord,
 )
 
+from .credibility import run_credibility_checks
+
 
 def _now() -> datetime:
     return datetime.now(UTC)
@@ -602,7 +604,38 @@ class ConcordiaWorkflow:
         result["input_sha256"] = state.manifest.normalized_sha256
         result["plan_hash"] = plan.plan_hash
         result["result_rows"] = self._typed_result_rows(run_id, plan, result)
-        findings = self._findings(state.quality, result)
+        result_bytes = json.dumps(_json(result), sort_keys=True, separators=(",", ":")).encode()
+        result_sha256 = _digest(result_bytes)
+        provisional_manifest = {
+            "run_id": run_id,
+            "plan_id": plan.plan_id,
+            "dataset_id": plan.dataset_id,
+            "input_artifact_id": state.manifest.normalized_artifact_id,
+            "input_sha256": state.manifest.normalized_sha256,
+            "plan_hash": plan.plan_hash,
+            "method_id": plan.operation_id,
+            "method_version": REGISTERED_METHODS[plan.operation_id][1],
+            "source_commit": os.environ.get("CONCORDIA_SOURCE_COMMIT", "working-tree"),
+            "lock_digest": self._lock_digest(),
+            "result_sha256": result_sha256,
+        }
+        findings = run_credibility_checks(
+            run_id=run_id,
+            dataset_manifest=state.manifest.model_dump(mode="json"),
+            quality=state.quality.model_dump(mode="json"),
+            rows=state.rows,
+            plan=plan.model_dump(mode="json"),
+            result=result,
+            manifest=provisional_manifest,
+            result_bytes=result_bytes,
+            expected_input_sha256=state.manifest.normalized_sha256,
+            expected_plan_hash=plan.plan_hash,
+        )
+        blocking_findings = [item for item in findings if item["severity"] == "block"]
+        if blocking_findings:
+            return self._finalize_terminal_run(
+                run, state, plan, "blocked", "CREDIBILITY_BLOCK", started, findings=blocking_findings
+            )
         bundle_payload = {"plan": _json(plan.model_dump()), "result": result, "findings": findings}
         manifest_digest = _digest(bundle_payload)
         bundle = EvidenceBundle(
@@ -611,7 +644,7 @@ class ConcordiaWorkflow:
             manifest_digest=manifest_digest,
             source_refs=(state.manifest.normalized_artifact_id,),
             result_refs=(),
-            findings=(),
+            findings=tuple(UUID(item["finding_id"]) for item in findings if item.get("finding_id")),
             chart_specs=(),
             provenance={
                 "dataset_sha256": state.manifest.normalized_sha256,
@@ -620,7 +653,6 @@ class ConcordiaWorkflow:
             limitations=tuple(item["limitation"] for item in findings if item.get("limitation")),
             bundle_digest=_digest({"manifest_digest": manifest_digest, "result": result}),
         )
-        result_bytes = json.dumps(_json(result), sort_keys=True, separators=(",", ":")).encode()
         diagnostic_bytes = json.dumps(_json(findings), sort_keys=True, separators=(",", ":")).encode()
         result_artifact_id, diagnostic_artifact_id, manifest_id = uuid4(), uuid4(), uuid4()
         if self.repository is not None:
@@ -724,6 +756,7 @@ class ConcordiaWorkflow:
         status: str,
         failure_code: str,
         started: float,
+        findings: list[dict[str, Any]] | None = None,
     ) -> RunState:
         manifest_id = uuid4()
         manifest_payload = {
@@ -749,7 +782,8 @@ class ConcordiaWorkflow:
         terminal = run.model_copy(
             update={"status": status, "stage": status, "failure_code": failure_code, "run_manifest_id": manifest_id}
         )
-        run_state = RunState(terminal, {}, [{"id": failure_code, "severity": "block", "message": failure_code}], None, "", manifest)
+        diagnostic_findings = findings or [{"id": failure_code, "severity": "block", "message": failure_code}]
+        run_state = RunState(terminal, {}, diagnostic_findings, None, "", manifest)
         self.runs[run.run_id] = run_state
         self._persist_run(run_state)
         return run_state
@@ -1031,7 +1065,7 @@ class ConcordiaWorkflow:
         lines += [
             "",
             "## Findings and limitations",
-            *[f"- [{item['severity']}] {item['message']}" for item in findings],
+            *[f"- [{item['severity']}] {item.get('reason', item.get('message', 'finding'))}" for item in findings],
             "",
             f"Evidence bundle digest: `{bundle.bundle_digest}`",
             "",

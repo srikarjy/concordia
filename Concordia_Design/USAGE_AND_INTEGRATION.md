@@ -6,14 +6,14 @@ Concordia is a proposed local research workbench; commands and screens in this g
 
 | User | Starting point | Workflow | Outcome |
 |---|---|---|---|
-| Scientist | licensed non-sensitive aggregate results from existing observational study | import → verify quality → approve descriptive plan → review uncertainty → export | transparent research evidence report |
+| Scientist | licensed non-sensitive derived multi-omics cohort/sample or aggregate results from an observational study | import → verify quality → approve descriptive/mask-aware plan → review uncertainty and credibility findings → export | transparent research evidence report |
 | PhD student | a retrospective research question and eligible summary dataset | register assumptions, run versioned analysis, inspect limitations, compare permitted descriptive summaries, archive artifact | reproducible thesis/paper supplementary material |
 | Student | supplied synthetic example and tutorial | follow guided workflow, inspect missingness and uncertainty, compare output to hand calculation | learn reproducibility and cautious interpretation |
 
 ## Guided local steps (target)
 
 1. Install via release instructions and start the app on loopback. Start with included synthetic example.
-2. Create a project, document question and license, select scope category and import aggregate CSV.
+2. Create a project, document question and license, select scope category and import a derived multi-omics CSV or Parquet table; aggregate tables remain supported where appropriate.
 3. Read quality report, address blocking issues, acknowledge warnings explicitly.
 4. Select a supported descriptive method; review data, units, assumptions, missingness and frozen plan; approve.
 5. Run on CPU. Inspect progress and any failure reason. Never treat failed or incomplete runs as results.

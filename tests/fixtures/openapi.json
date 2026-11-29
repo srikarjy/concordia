@@ -17,6 +17,7 @@
     "/api/v1/runs/{run_id}": {},
     "/api/v1/runs/{run_id}/results": {},
     "/api/v1/runs/{run_id}/findings": {},
+    "/api/v1/evaluations": {},
     "/api/v1/runs/{run_id}/manifest": {},
     "/api/v1/runs/{run_id}/evidence": {},
     "/api/v1/runs/{run_id}/report": {},
