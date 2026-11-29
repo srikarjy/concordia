@@ -1,0 +1,10 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Concordia API", "version": "0.1.0"},
+  "paths": {
+    "/health/live": {"get": {"operationId": "live"}},
+    "/health/ready": {"get": {"operationId": "ready"}},
+    "/api/v1/capabilities": {"get": {"operationId": "capabilities"}}
+  },
+  "x-phase": "0-foundation"
+}

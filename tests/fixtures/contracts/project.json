@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "project_id": "00000000-0000-4000-8000-000000000001",
+  "name": "Synthetic multi-omics example",
+  "purpose": "Exercise Phase 0 contract validation only",
+  "data_category": "synthetic_multiomics",
+  "created_at": "2026-11-29T00:00:00Z"
+}

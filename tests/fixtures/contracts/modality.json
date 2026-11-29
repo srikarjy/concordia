@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "modality_id": "rna",
+  "display_label": "RNA",
+  "feature_namespace": "gene",
+  "source_ref": "synthetic-fixture",
+  "unit_policy": "normalized",
+  "allowed_missingness": "explicit_mask"
+}

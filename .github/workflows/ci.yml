@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.2"
+      - run: uv sync --locked
+      - run: uv run ruff check packages services tests
+      - run: uv run mypy packages services
+      - run: uv run pytest
+      - run: uv run pip-audit --strict
+      - name: secret scan
+        shell: bash
+        run: |
+          if git grep -nE '(AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----)' -- . ':!uv.lock'; then
+            echo "potential secret detected"
+            exit 1
+          fi
+      - run: docker build --tag concordia:ci .

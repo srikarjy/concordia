@@ -1,0 +1,62 @@
+# API contracts — version 1 (proposed)
+
+All identifiers are opaque UUIDs, timestamps UTC ISO-8601, byte digests SHA-256 hex, schema versions explicit. JSON over HTTPS with content type validation. Local loopback exception for development. OpenAPI generated from Pydantic; clients must not derive meaning from IDs. Use stable error codes, HTTP status, correlation ID; never return internal stack traces.
+
+## Resource endpoints
+
+| Method and path | Request | Response / status | Authorization |
+|---|---|---|---|
+| GET `/health/live`, `/health/ready` | none | minimal readiness 200/503 | internal or limited public |
+| GET `/api/v1/capabilities` | none | supported schema/methods 200 | authenticated |
+| POST `/api/v1/projects` | name, purpose, data policy | project 201 | owner create |
+| GET `/api/v1/projects` | cursor, limit | permitted page 200 | membership |
+| POST `/api/v1/projects/{id}/datasets` | multipart, metadata | manifest 201 | editor |
+| GET `/api/v1/datasets/{id}` | none | manifest 200 | member |
+| GET `/api/v1/datasets/{id}/quality` | none | QC report 200 | member |
+| POST `/api/v1/datasets/{id}/acknowledgements` | warning IDs, digest | acknowledgement 201 | human editor |
+| POST `/api/v1/analysis-plans` | dataset ID, operation ID, approved options | plan preview 201 | editor |
+| POST `/api/v1/analysis-plans/{id}/approve` | digest, confirmation | approved plan 200 | human editor |
+| POST `/api/v1/runs` | plan ID, idempotency key header | run 202 | human editor |
+| GET `/api/v1/runs/{id}` | none | run status 200 | member |
+| POST `/api/v1/runs/{id}/cancel` | none | status 202 | owner/editor |
+| GET `/api/v1/runs/{id}/results` | cursor, limit | authorized summaries 200 | member |
+| GET `/api/v1/runs/{id}/manifest` | none | provenance manifest 200 | member |
+| GET `/api/v1/runs/{id}/findings` | severity filter | report 200 | member |
+| GET `/api/v1/runs/{id}/evidence` | none | published bundle metadata 200 | member |
+| GET `/api/v1/runs/{id}/report` | format | report 200 | member |
+| POST `/api/v1/runs/{id}/explanations` | bounded question | validated explanation 200/202 | member + policy |
+| GET `/api/v1/artifacts/{id}` | none | authorized artifact 200 | membership + sensitivity policy |
+
+## Core payloads
+
+```json
+{
+  "schema_version": "1.0",
+  "dataset_id": "uuid",
+  "project_id": "uuid",
+  "data_category": "synthetic_aggregate",
+  "source_label": "demo fixture",
+  "license": "fixture-license",
+  "original_sha256": "<hex>",
+  "normalized_artifact_id": "uuid",
+  "normalized_sha256": "<hex>",
+  "quality_status": "review_required",
+  "quality_report_id": "uuid"
+}
+```
+
+`ModalitySpec`: stable modality ID, display label, feature namespace, source/provenance reference, unit policy and allowed missingness policy. `QualityReport`: dataset ID, digest, eligible flag, row/category counts, modality inventory, permitted field and modality missingness summaries, leakage/calibration warnings, warnings [{id, rule_id, severity, message}], blocked reasons. `AnalysisPlan`: plan ID, dataset ID, QC acknowledgement ID, artifact digest, analysis unit, operation ID/version, declared target, modality set, missing-modality policy, split/calibration policy, validated options, assumption notes, plan hash, state. `Run`: run ID, plan ID/hash, status, stage, attempt, resource limits, timestamps, result refs, calibration refs, missing-modality evaluation refs, failure code. Every mutation checks state and role.
+
+`ResultRow`: evidence ID, metric, value or null, unit, denominator or null, uncertainty bounds or null, uncertainty method or null, calibration status or null, modality mask or null, applicability status, evidence artifact ID. Never substitute zero for missing. `Finding`: finding ID, check ID/version, severity, message, evidence IDs, limitation. `EvidenceBundle`: bundle ID, run ID, manifest digest, source and result refs, findings, approved chart specs, provenance, calibration and missing-modality summaries, limitations, bundle digest. `Explanation`: source bundle ID, provider/model version, claim array, verified evidence IDs, validation status, fallback status.
+
+## Error envelope
+
+```json
+{"error":{"code":"PLAN_NOT_APPROVED","message":"Approve the plan before starting a run.","request_id":"uuid","retryable":false}}
+```
+
+400 invalid request; 401 unauthenticated; 403 forbidden; 404 not found (including inaccessible IDs when appropriate); 409 state change/idempotency conflict; 413 payload too large; 422 invalid schema or analysis not applicable; 429 quota; 503 dependency unavailable. Limit pagination (default 50, maximum 200); request body and response size caps. Every artifact access reauthorizes project membership and sensitivity. Never accept a filesystem path or user SQL.
+
+## Compatibility and tests
+
+Generate client from checked-in OpenAPI; freeze contract fixtures for each phase; breaking changes require new API version/ADR. Use request validation, response schema validation, mock adapters, and end-to-end contract tests. SSE optional for status updates only, with reconnection from last event or status query; polling remains fallback. MCP is a read-only translation of authorized API responses, not a separate computation path.
