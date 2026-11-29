@@ -20,7 +20,7 @@ function setBusy(form, busy, label) {
 }
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, { ...options, headers: { Accept: 'application/json', ...(options.headers || {}) } });
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers: { Accept: 'application/json', 'X-Concordia-Token': globalThis.CONCORDIA_LOCAL_TOKEN || 'local-dev-token', ...(options.headers || {}) } });
   const body = response.headers.get('content-type')?.includes('json') ? await response.json() : await response.text();
   if (!response.ok) {
     const detail = body?.error?.message || body?.detail || 'The Concordia API returned an unexpected error.';
@@ -71,13 +71,13 @@ function renderPlanPreview() {
 
 $('#project-form').addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget; setBusy(form, true, 'Creating project…'); setStatus('Creating the project…');
-  try { state.project = await request('/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) }); unlock('dataset'); goTo('dataset'); setStatus('Project created. Add a permitted CSV to continue.', 'success'); }
+  try { const values = Object.fromEntries(new FormData(form)); state.project = await request('/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: values.name, purpose: values.purpose, data_category: values.data_category, data_policy: 'permitted_derived_features', storage_profile: 'local_managed' }) }); unlock('dataset'); goTo('dataset'); setStatus('Project created. Add a permitted derived-feature table to continue.', 'success'); }
   catch (error) { setStatus(error.message, 'error'); } finally { setBusy(form, false); }
 });
 
 $('#dataset-form').addEventListener('submit', async (event) => {
-  event.preventDefault(); const form = event.currentTarget; const file = $('#dataset-file').files[0]; if (!file || !state.project?.id) return setStatus('Choose a CSV after creating a project.', 'error'); setBusy(form, true, 'Uploading and validating…'); setStatus('Uploading the local CSV and running quality checks…');
-  try { const data = new FormData(form); data.append('metadata', JSON.stringify({ source_label: data.get('source_label'), description: data.get('description'), data_category: state.project.data_category, license: state.project.license })); state.dataset = await request(`/projects/${encodeURIComponent(state.project.id)}/datasets`, { method: 'POST', body: data }); unlock('quality'); goTo('quality'); $('#quality-loading').hidden = false; $('#quality-content').hidden = true; const report = await request(`/datasets/${encodeURIComponent(state.dataset.id || state.dataset.dataset_id)}/quality`); renderQuality(report); setStatus('Dataset validated. Review the quality ledger before analysis.', 'success'); }
+  event.preventDefault(); const form = event.currentTarget; const file = $('#dataset-file').files[0]; if (!file || !state.project?.project_id) return setStatus('Choose a local table after creating a project.', 'error'); setBusy(form, true, 'Uploading and validating…'); setStatus('Uploading the local table and running quality checks…');
+  try { const values = Object.fromEntries(new FormData(form)); const data = new FormData(); data.append('file', file); data.append('source_label', values.source_label); data.append('license_name', values.license_name); const modalityIds = values.modality_ids.split(',').map((value) => value.trim()).filter(Boolean); data.append('modalities', JSON.stringify(modalityIds.map((modality_id) => ({ modality_id, display_label: modality_id.toUpperCase(), feature_namespace: `${modality_id}_feature`, source_ref: values.source_label, unit_policy: 'declared_by_user', allowed_missingness: 'explicit_mask' })))); state.dataset = await request(`/projects/${encodeURIComponent(state.project.project_id)}/datasets`, { method: 'POST', body: data }); unlock('quality'); goTo('quality'); $('#quality-loading').hidden = false; $('#quality-content').hidden = true; const report = await request(`/datasets/${encodeURIComponent(state.dataset.dataset_id)}/quality`); renderQuality(report); setStatus('Dataset validated. Review the quality ledger before analysis.', 'success'); }
   catch (error) { setStatus(error.message, 'error'); } finally { setBusy(form, false); }
 });
 

@@ -33,6 +33,9 @@ class Project(Contract):
     name: str = Field(min_length=1, max_length=120)
     purpose: str = Field(min_length=1, max_length=2000)
     data_category: DataCategory
+    owner_id: str = Field(default="local-user", min_length=1, max_length=120)
+    data_policy: str = Field(default="permitted_derived_features", min_length=1, max_length=200)
+    storage_profile: Literal["local_managed"] = "local_managed"
     created_at: datetime
 
 

@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+import base64
 import csv
 import hashlib
 import io
 import json
+import math
 import random
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID, uuid4
 
 import numpy as np
@@ -58,6 +60,7 @@ class DatasetState:
     quality: QualityReport
     rows: list[dict[str, Any]]
     original_bytes: bytes
+    normalized_bytes: bytes
     acknowledged: bool = False
 
 
@@ -88,21 +91,33 @@ class ConcordiaWorkflow:
     max_upload_bytes = 20 * 1024 * 1024
     forbidden_header_terms = ("email", "patient", "mrn", "ssn", "address", "phone", "name")
 
-    def __init__(self) -> None:
+    def __init__(self, repository: Any | None = None) -> None:
+        self.repository = repository
         self.projects: dict[UUID, Project] = {}
         self.datasets: dict[UUID, DatasetState] = {}
         self.plans: dict[UUID, AnalysisPlan] = {}
         self.runs: dict[UUID, RunState] = {}
+        self._load_ingestion_records()
 
-    def create_project(self, name: str, purpose: str, data_category: DataCategory) -> Project:
+    def create_project(
+        self,
+        name: str,
+        purpose: str,
+        data_category: DataCategory,
+        data_policy: str = "permitted_derived_features",
+        storage_profile: Literal["local_managed"] = "local_managed",
+    ) -> Project:
         project = Project(
             project_id=uuid4(),
             name=name,
             purpose=purpose,
             data_category=data_category,
+            data_policy=data_policy,
+            storage_profile=storage_profile,
             created_at=_now(),
         )
         self.projects[project.project_id] = project
+        self._persist_project(project)
         return project
 
     def register_dataset(
@@ -113,6 +128,7 @@ class ConcordiaWorkflow:
         source_label: str,
         license_name: str,
         modalities: list[ModalitySpec],
+        content_type: str | None = None,
     ) -> tuple[DatasetManifest, QualityReport]:
         if project_id not in self.projects:
             raise WorkflowError("project not found")
@@ -121,19 +137,41 @@ class ConcordiaWorkflow:
         if (
             Path(filename).name != filename
             or ".." in filename
-            or not filename.lower().endswith(".csv")
+            or Path(filename).suffix.lower() not in {".csv", ".parquet"}
         ):
-            raise WorkflowError("only a safe local CSV filename is accepted")
-        if b"\x00" in payload:
-            raise WorkflowError("binary or NUL-containing input is rejected")
-        try:
-            text = payload.decode("utf-8-sig")
-        except UnicodeDecodeError as exc:
-            raise WorkflowError("input must be UTF-8 CSV") from exc
+            raise WorkflowError("only a safe local CSV or Parquet filename is accepted")
         if not modalities:
             raise WorkflowError("at least one modality specification is required")
-        reader = csv.DictReader(io.StringIO(text))
-        headers = reader.fieldnames or []
+        extension = Path(filename).suffix.lower()
+        accepted_types = {
+            ".csv": {None, "text/csv", "text/plain", "application/vnd.ms-excel"},
+            ".parquet": {None, "application/octet-stream", "application/vnd.apache.parquet"},
+        }
+        if content_type not in accepted_types[extension]:
+            raise WorkflowError("content type does not match the declared local file format")
+        if extension == ".csv":
+            if b"\x00" in payload:
+                raise WorkflowError("binary or NUL-containing input is rejected")
+            try:
+                text = payload.decode("utf-8-sig")
+            except UnicodeDecodeError as exc:
+                raise WorkflowError("input must be UTF-8 CSV") from exc
+            reader = csv.DictReader(io.StringIO(text))
+            headers = reader.fieldnames or []
+            raw_rows = list(reader)
+        else:
+            if payload[:4] != b"PAR1" or payload[-4:] != b"PAR1":
+                raise WorkflowError("Parquet input failed its file signature check")
+            try:
+                import polars as pl
+
+                table = pl.read_parquet(io.BytesIO(payload))
+                headers = table.columns
+                raw_rows = table.to_dicts()
+            except Exception as exc:
+                raise WorkflowError("Parquet input could not be safely parsed") from exc
+        if len(headers) > 2000:
+            raise WorkflowError("input exceeds the 2000-column safety limit")
         required = {"sample_id", "cohort", "outcome"}
         if not required.issubset(headers):
             raise WorkflowError(f"CSV must include columns: {', '.join(sorted(required))}")
@@ -147,6 +185,8 @@ class ConcordiaWorkflow:
                 modality, _feature = header.split("__", 1)
                 if modality not in modality_ids:
                     raise WorkflowError(f"column {header!r} has no declared modality")
+                if any(term in header.lower() for term in ("outcome", "target", "label")):
+                    raise WorkflowError(f"target-like feature column {header!r} is not permitted")
                 modality_columns[modality].append(header)
         if any(not columns for columns in modality_columns.values()):
             raise WorkflowError(
@@ -154,25 +194,30 @@ class ConcordiaWorkflow:
             )
         rows: list[dict[str, Any]] = []
         seen: set[str] = set()
-        for raw in reader:
-            sample_id = (raw.get("sample_id") or "").strip()
-            cohort = (raw.get("cohort") or "").strip()
+        for raw in raw_rows:
+            sample_id = str(raw.get("sample_id") or "").strip()
+            cohort = str(raw.get("cohort") or "").strip()
             if not sample_id or not cohort or sample_id in seen:
                 raise WorkflowError(
                     "sample_id and cohort are required and sample_id must be unique"
                 )
             seen.add(sample_id)
             try:
-                outcome = float(raw.get("outcome") or "")
-            except ValueError as exc:
+                outcome_value = raw.get("outcome")
+                outcome = float(outcome_value) if outcome_value is not None else float("")
+            except (TypeError, ValueError) as exc:
                 raise WorkflowError("outcome must be numeric") from exc
+            if not math.isfinite(outcome):
+                raise WorkflowError("outcome must be finite")
             row: dict[str, Any] = {"sample_id": sample_id, "cohort": cohort, "outcome": outcome}
             row["modalities"] = {}
             row["availability"] = {}
+            row["missingness_mask"] = {}
             for modality, columns in modality_columns.items():
                 values: list[float | None] = []
                 for column in columns:
-                    value = (raw.get(column) or "").strip()
+                    raw_value = raw.get(column)
+                    value = str(raw_value).strip() if raw_value is not None else ""
                     if value == "":
                         values.append(None)
                     else:
@@ -182,6 +227,7 @@ class ConcordiaWorkflow:
                             raise WorkflowError(f"non-numeric feature value in {column}") from exc
                 row["modalities"][modality] = values
                 row["availability"][modality] = any(value is not None for value in values)
+                row["missingness_mask"][modality] = int(not row["availability"][modality])
             rows.append(row)
         if not rows:
             raise WorkflowError("zero-row input is rejected")
@@ -242,7 +288,10 @@ class ConcordiaWorkflow:
             quality_status="review_required" if warnings else "approved",
             quality_report_id=quality_id,
         )
-        self.datasets[dataset_id] = DatasetState(manifest, quality, rows, payload)
+        if self.repository is not None:
+            self.repository.put_artifact(str(artifact_id), normalized_bytes)
+        self.datasets[dataset_id] = DatasetState(manifest, quality, rows, payload, normalized_bytes)
+        self._persist_dataset(self.datasets[dataset_id])
         return manifest, quality
 
     def acknowledge(self, dataset_id: UUID, warning_ids: list[str], digest: str) -> DatasetManifest:
@@ -254,7 +303,55 @@ class ConcordiaWorkflow:
             raise WorkflowError("all current quality warnings must be explicitly acknowledged")
         state.acknowledged = True
         state.manifest = state.manifest.model_copy(update={"quality_status": "approved"})
+        self._persist_dataset(state)
         return state.manifest
+
+    def _persist_project(self, project: Project) -> None:
+        if self.repository is not None:
+            self.repository.put("project", str(project.project_id), project.model_dump(mode="json"))
+
+    def _persist_dataset(self, state: DatasetState) -> None:
+        if self.repository is None:
+            return
+        self.repository.put(
+            "dataset",
+            str(state.manifest.dataset_id),
+            {
+                "manifest": state.manifest.model_dump(mode="json"),
+                "quality": state.quality.model_dump(mode="json"),
+                "rows": state.rows,
+                "original_bytes": base64.b64encode(state.original_bytes).decode(),
+                "normalized_bytes": base64.b64encode(state.normalized_bytes).decode(),
+                "acknowledged": state.acknowledged,
+            },
+        )
+
+    def _load_ingestion_records(self) -> None:
+        if self.repository is None:
+            return
+        for payload in self.repository.list("project"):
+            project = Project.model_validate(payload)
+            self.projects[project.project_id] = project
+        for payload in self.repository.list("dataset"):
+            manifest = DatasetManifest.model_validate(payload["manifest"])
+            quality = QualityReport.model_validate(payload["quality"])
+            normalized_bytes = base64.b64decode(payload["normalized_bytes"])
+            try:
+                artifact = self.repository.get_artifact(
+                    str(manifest.normalized_artifact_id), manifest.normalized_sha256
+                )
+            except (OSError, ValueError) as exc:
+                raise RuntimeError("persisted normalized artifact failed digest verification") from exc
+            if artifact != normalized_bytes:
+                raise RuntimeError("persisted normalized artifact failed digest verification")
+            self.datasets[manifest.dataset_id] = DatasetState(
+                manifest,
+                quality,
+                payload["rows"],
+                base64.b64decode(payload["original_bytes"]),
+                normalized_bytes,
+                bool(payload.get("acknowledged", False)),
+            )
 
     def create_plan(self, plan: AnalysisPlan) -> AnalysisPlan:
         state = self._dataset(plan.dataset_id)

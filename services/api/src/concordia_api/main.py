@@ -3,12 +3,12 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from concordia_contracts import AnalysisPlan, DataCategory, ErrorBody, ErrorEnvelope, ModalitySpec
 from concordia_core import ConcordiaWorkflow, FakeWorker, ScopeViolation, WorkflowError
-from concordia_storage import SQLiteMetadataStore
+from concordia_storage import SQLiteIngestionRepository, SQLiteMetadataStore
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -16,8 +16,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 _data_root = Path(os.environ.get("CONCORDIA_DATA_ROOT", ".concordia"))
 _metadata = SQLiteMetadataStore(_data_root / "metadata.sqlite3")
+_ingestion_repository = SQLiteIngestionRepository(_data_root / "metadata.sqlite3", _data_root / "artifacts")
 _worker = FakeWorker()
-workflow = ConcordiaWorkflow()
+workflow = ConcordiaWorkflow(_ingestion_repository)
 app = FastAPI(title="Concordia API", version="0.1.0")
 _web_root = Path("apps/web")
 
@@ -28,6 +29,8 @@ class ProjectCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     purpose: str = Field(min_length=1, max_length=2000)
     data_category: DataCategory
+    data_policy: str = Field(default="permitted_derived_features", min_length=1, max_length=200)
+    storage_profile: Literal["local_managed"] = "local_managed"
 
 
 class PlanCreate(BaseModel):
@@ -123,7 +126,13 @@ def capabilities() -> dict[str, object]:
     dependencies=[Depends(require_local_token)],
 )
 def create_project(request: ProjectCreate) -> object:
-    return workflow.create_project(request.name, request.purpose, request.data_category)
+    return workflow.create_project(
+        request.name,
+        request.purpose,
+        request.data_category,
+        data_policy=request.data_policy,
+        storage_profile=request.storage_profile,
+    )
 
 
 @app.get("/api/v1/projects", dependencies=[Depends(require_local_token)])
@@ -143,7 +152,10 @@ async def upload_dataset(
     license_name: Annotated[str, Form()],
     modalities: Annotated[str, Form()],
 ) -> object:
-    specs = [ModalitySpec.model_validate(item) for item in json.loads(modalities)]
+    try:
+        specs = [ModalitySpec.model_validate(item) for item in json.loads(modalities)]
+    except (json.JSONDecodeError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="modalities must be a valid modality JSON array") from exc
     manifest, _quality = workflow.register_dataset(
         project_id,
         file.filename or "upload.csv",
@@ -151,6 +163,7 @@ async def upload_dataset(
         source_label,
         license_name,
         specs,
+        content_type=file.content_type,
     )
     return manifest
 
