@@ -28,3 +28,10 @@ class FilesystemArtifactStore:
         if destination.parent != self.root:
             raise ValueError("artifact path escaped managed root")
         return destination.read_bytes()
+
+    def get_verified(self, artifact_id: UUID, expected_sha256: str) -> bytes:
+        payload = self.get(artifact_id)
+        observed = hashlib.sha256(payload).hexdigest()
+        if observed != expected_sha256:
+            raise ValueError("artifact digest mismatch")
+        return payload

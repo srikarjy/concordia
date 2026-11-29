@@ -11,6 +11,7 @@ def test_artifact_store_round_trip_and_digest(tmp_path: Path) -> None:
     digest = store.put(artifact_id, payload)
     assert len(digest) == 64
     assert store.get(artifact_id) == payload
+    assert store.get_verified(artifact_id, digest) == payload
 
 
 def test_sqlite_metadata_store_initializes(tmp_path: Path) -> None:

@@ -1,6 +1,6 @@
 # Concordia — architecture and implementation specification
 
-**Version:** 1.0 design baseline · 2026-11-29 · **Status:** proposed, not implemented.
+**Version:** 1.0 design baseline · 2026-11-29 · **Status:** local Phases 0–7 implementation available; hosted hardening remains out of scope.
 
 Concordia is a CPU-first scientist-facing workbench for analyzing **retrospective, noninfectious observational cohorts with derived multi-omics feature blocks**. A researcher brings a permitted synthetic, public, licensed, or de-identified dataset, identifies an observational question, runs a versioned statistical and ML evaluation, inspects data completeness and missing modalities, reviews calibrated uncertainty and limitations, and exports a reproducible evidence report. It is not an intervention design tool, clinical decision system, pathogen-analysis platform, sequence-generation system, or arbitrary biological execution environment.
 

@@ -4,6 +4,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY packages packages
 COPY services services
+COPY apps/web apps/web
 COPY tests/fixtures tests/fixtures
 
 RUN pip install --no-cache-dir uv==0.11.2 \

@@ -10,7 +10,8 @@ from concordia_contracts import AnalysisPlan, DataCategory, ErrorBody, ErrorEnve
 from concordia_core import ConcordiaWorkflow, FakeWorker, ScopeViolation, WorkflowError
 from concordia_storage import SQLiteMetadataStore
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, status
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 _data_root = Path(os.environ.get("CONCORDIA_DATA_ROOT", ".concordia"))
@@ -18,6 +19,7 @@ _metadata = SQLiteMetadataStore(_data_root / "metadata.sqlite3")
 _worker = FakeWorker()
 workflow = ConcordiaWorkflow()
 app = FastAPI(title="Concordia API", version="0.1.0")
+_web_root = Path("apps/web")
 
 
 class ProjectCreate(BaseModel):
@@ -86,6 +88,15 @@ async def scope_error_handler(_request: object, exc: ScopeViolation) -> JSONResp
 @app.get("/health/live")
 def live() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/", include_in_schema=False)
+def web_home() -> FileResponse:
+    return FileResponse(_web_root / "index.html")
+
+
+if _web_root.exists():
+    app.mount("/app", StaticFiles(directory=_web_root), name="web")
 
 
 @app.get("/health/ready")
