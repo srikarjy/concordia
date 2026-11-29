@@ -22,6 +22,7 @@ from concordia_contracts import (
     EvidenceBundle,
     ModalitySpec,
     Project,
+    QualityAcknowledgement,
     QualityReport,
     Run,
     WarningRecord,
@@ -61,7 +62,7 @@ class DatasetState:
     rows: list[dict[str, Any]]
     original_bytes: bytes
     normalized_bytes: bytes
-    acknowledged: bool = False
+    acknowledgement: QualityAcknowledgement | None = None
 
 
 @dataclass
@@ -142,6 +143,10 @@ class ConcordiaWorkflow:
             raise WorkflowError("only a safe local CSV or Parquet filename is accepted")
         if not modalities:
             raise WorkflowError("at least one modality specification is required")
+        if len({item.modality_id for item in modalities}) != len(modalities):
+            raise WorkflowError("modality IDs must be unique")
+        if not source_label.strip() or not license_name.strip():
+            raise WorkflowError("source label and license are required")
         extension = Path(filename).suffix.lower()
         accepted_types = {
             ".csv": {None, "text/csv", "text/plain", "application/vnd.ms-excel"},
@@ -170,16 +175,30 @@ class ConcordiaWorkflow:
                 raw_rows = table.to_dicts()
             except Exception as exc:
                 raise WorkflowError("Parquet input could not be safely parsed") from exc
+        if any(
+            None in raw or len(raw) != len(headers)
+            or (extension == ".csv" and any(value is None for value in raw.values()))
+            for raw in raw_rows
+        ):
+            raise WorkflowError("input rows do not match the declared column schema")
         if len(headers) > 2000:
             raise WorkflowError("input exceeds the 2000-column safety limit")
         required = {"sample_id", "cohort", "outcome"}
         if not required.issubset(headers):
             raise WorkflowError(f"CSV must include columns: {', '.join(sorted(required))}")
+        if len(set(headers)) != len(headers):
+            raise WorkflowError("input column names must be unique")
+        if any(header is None or not str(header).strip() for header in headers):
+            raise WorkflowError("input column names must be non-empty")
         lowered = [header.lower() for header in headers]
         if any(term in header for header in lowered for term in self.forbidden_header_terms):
             raise ScopeViolation("direct-identifier-like column rejected by scope policy")
         modality_ids = {item.modality_id for item in modalities}
         modality_columns: dict[str, list[str]] = {item: [] for item in modality_ids}
+        metadata_columns = {
+            "sample_id", "cohort", "outcome", "group", "time", "aggregate_count",
+            "unit", "summary", "missing_count", "source_id", "feature_provenance",
+        }
         for header in headers:
             if "__" in header:
                 modality, _feature = header.split("__", 1)
@@ -188,6 +207,8 @@ class ConcordiaWorkflow:
                 if any(term in header.lower() for term in ("outcome", "target", "label")):
                     raise WorkflowError(f"target-like feature column {header!r} is not permitted")
                 modality_columns[modality].append(header)
+            elif header not in metadata_columns:
+                raise WorkflowError(f"unrecognized input column {header!r}")
         if any(not columns for columns in modality_columns.values()):
             raise WorkflowError(
                 "every declared modality must have at least one modality__feature column"
@@ -222,12 +243,18 @@ class ConcordiaWorkflow:
                         values.append(None)
                     else:
                         try:
-                            values.append(float(value))
+                            numeric = float(value)
                         except ValueError as exc:
                             raise WorkflowError(f"non-numeric feature value in {column}") from exc
+                        if not math.isfinite(numeric):
+                            raise WorkflowError(f"non-finite feature value in {column}")
+                        values.append(numeric)
                 row["modalities"][modality] = values
                 row["availability"][modality] = any(value is not None for value in values)
                 row["missingness_mask"][modality] = int(not row["availability"][modality])
+                spec = next(item for item in modalities if item.modality_id == modality)
+                if not row["availability"][modality] and spec.allowed_missingness == "reject":
+                    raise WorkflowError(f"missing {modality} features are not allowed by its modality policy")
             rows.append(row)
         if not rows:
             raise WorkflowError("zero-row input is rejected")
@@ -275,6 +302,7 @@ class ConcordiaWorkflow:
             warnings=tuple(warnings),
             blocked_reasons=tuple(item.message for item in warnings if item.severity == "block"),
         )
+        quality_eligible = quality.eligible
         manifest = DatasetManifest(
             dataset_id=dataset_id,
             project_id=project_id,
@@ -285,7 +313,7 @@ class ConcordiaWorkflow:
             original_sha256=_digest(payload),
             normalized_artifact_id=artifact_id,
             normalized_sha256=_digest(normalized_bytes),
-            quality_status="review_required" if warnings else "approved",
+            quality_status=("blocked" if not quality_eligible else ("review_required" if warnings else "approved")),
             quality_report_id=quality_id,
         )
         if self.repository is not None:
@@ -294,17 +322,28 @@ class ConcordiaWorkflow:
         self._persist_dataset(self.datasets[dataset_id])
         return manifest, quality
 
-    def acknowledge(self, dataset_id: UUID, warning_ids: list[str], digest: str) -> DatasetManifest:
+    def acknowledge(
+        self, dataset_id: UUID, warning_ids: list[str], digest: str
+    ) -> QualityAcknowledgement:
         state = self._dataset(dataset_id)
         if digest != state.quality.digest:
             raise WorkflowError("quality digest mismatch")
         expected = {item.warning_id for item in state.quality.warnings}
         if set(warning_ids) != expected:
             raise WorkflowError("all current quality warnings must be explicitly acknowledged")
-        state.acknowledged = True
-        state.manifest = state.manifest.model_copy(update={"quality_status": "approved"})
+        acknowledgement = QualityAcknowledgement(
+            acknowledgement_id=uuid4(),
+            dataset_id=dataset_id,
+            quality_report_id=state.quality.quality_report_id,
+            quality_digest=digest,
+            warning_ids=tuple(sorted(warning_ids)),
+            acknowledged_at=_now(),
+        )
+        state.acknowledgement = acknowledgement
+        if state.quality.eligible:
+            state.manifest = state.manifest.model_copy(update={"quality_status": "approved"})
         self._persist_dataset(state)
-        return state.manifest
+        return acknowledgement
 
     def _persist_project(self, project: Project) -> None:
         if self.repository is not None:
@@ -322,7 +361,9 @@ class ConcordiaWorkflow:
                 "rows": state.rows,
                 "original_bytes": base64.b64encode(state.original_bytes).decode(),
                 "normalized_bytes": base64.b64encode(state.normalized_bytes).decode(),
-                "acknowledged": state.acknowledged,
+                "acknowledgement": state.acknowledgement.model_dump(mode="json")
+                if state.acknowledgement
+                else None,
             },
         )
 
@@ -350,13 +391,21 @@ class ConcordiaWorkflow:
                 payload["rows"],
                 base64.b64decode(payload["original_bytes"]),
                 normalized_bytes,
-                bool(payload.get("acknowledged", False)),
+                QualityAcknowledgement.model_validate(payload["acknowledgement"])
+                if payload.get("acknowledgement")
+                else None,
             )
 
     def create_plan(self, plan: AnalysisPlan) -> AnalysisPlan:
         state = self._dataset(plan.dataset_id)
-        if not state.acknowledged and state.quality.warnings:
+        if state.quality.warnings and state.acknowledgement is None:
             raise WorkflowError("acknowledge dataset warnings before planning")
+        if not state.quality.eligible:
+            raise WorkflowError("dataset quality is blocked; correct the input before planning")
+        acknowledgement = state.acknowledgement
+        assert acknowledgement is not None
+        if plan.quality_acknowledgement_id != acknowledgement.acknowledgement_id:
+            raise WorkflowError("plan acknowledgement does not match the dataset review")
         if plan.artifact_sha256 != state.manifest.normalized_sha256:
             raise WorkflowError("plan artifact digest does not match dataset")
         computed = _digest(

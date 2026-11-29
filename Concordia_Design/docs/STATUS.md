@@ -30,7 +30,7 @@ Concordia is a CPU-first observational multi-omics cohort analysis product for p
 | Supported modality contracts and explicit missingness | Implemented | `ModalitySpec`, modality column validation, `availability` and `missingness_mask`; valid/missingness test |
 | Cohort/sample normalization, duplicate rejection, numeric validation, and target-leakage guard | Implemented | `workflow.py`; duplicate, malformed, zero-row, finite numeric, and leakage tests |
 | Provenance and immutable normalized artifact references | Implemented | original/normalized SHA-256 manifest fields, `FilesystemArtifactStore`, `SQLiteIngestionRepository`; persistence and tamper tests |
-| Quality ledger and acknowledgement boundary | Implemented | `QualityReport`, missingness/few-cohort warnings, acknowledgement endpoint; `test_e2e_workflow.py` |
+| Quality ledger and acknowledgement boundary | Implemented | `QualityReport`, durable `QualityAcknowledgement`, missingness/few-cohort warnings, blocked-quality refusal; `test_phase1_intake.py`, `test_phase1_persistence.py`, `test_e2e_workflow.py` |
 | Restart behavior for Phase 1 state | Implemented | SQLite ingestion repository reload and fail-closed artifact verification in `test_phase1_persistence.py` |
 | API/SDK/UI intake boundary | Implemented | authenticated API multipart contract, SDK upload path, corrected static UI project/dataset requests; API and end-to-end tests |
 | Full Phase 1 verification | Tested | `uv run pytest` (see commit evidence); lint/type/security checks below |
@@ -41,18 +41,20 @@ Concordia is a CPU-first observational multi-omics cohort analysis product for p
 - Rejected inputs are fail-closed and never published; a durable quarantine ledger is not part of this phase’s accepted contract.
 - Analysis plans and run records remain in-memory because persisting Phase 2 execution is explicitly out of scope here.
 - `uv sync`: passed after adding the bounded `polars` Parquet reader; lockfile updated.
-- `uv run pytest`: 21 passed, 3 expected dependency deprecation warnings.
+- `UV_CACHE_DIR="$PWD/.uv-cache" uv run pytest -q tests/test_phase1_intake.py tests/test_phase1_persistence.py tests/test_e2e_workflow.py`: 15 passed, 3 expected dependency deprecation warnings.
+- `UV_CACHE_DIR="$PWD/.uv-cache" uv run pytest -q`: 24 passed, 3 expected dependency deprecation warnings.
 - `uv run ruff check packages services tests`: passed.
 - `uv run mypy packages services`: passed with no issues in 16 source files.
 - `uv run pip-audit --strict`: passed with no known vulnerabilities.
 - `uv run alembic upgrade head` and `uv run alembic current`: passed; head `0002_ingestion_records`.
 - `docker build --tag concordia:full-local .`: passed on the local CPU container runtime.
-- Final live smoke test: `/` served the scientist SPA, `/health/live` returned 200, and authenticated `/api/v1/capabilities` returned the registered operation; server was stopped afterward.
+- Prior local live smoke evidence exists in the Phase 1 baseline commit; a fresh bind-based live smoke was attempted here but the sandbox denied loopback bind (`[Errno 1] operation not permitted`). The API-to-storage behavior is verified through the real FastAPI multipart path and reload test; no new live bind result is claimed for this run.
 - `uv run python scripts/run_synthetic_demo.py`: passed; one measured run completed in 7.5 ms on the development machine, with 2 held-out test rows. The proposed model did not improve over the majority baseline in this tiny fixture; no improvement claim is made.
 - Live local API smoke test: `/health/live`, `/health/ready`, and `/api/v1/capabilities` returned 200 responses; server stopped after verification.
 - Synthetic fixture: `tests/fixtures/synthetic_multiomics.json`; explicitly labeled synthetic and not a scientific result.
 - Warnings: FastAPI `on_event` and Starlette/httpx test-client deprecation warnings; no failing checks. Replace the startup hook with lifespan before dependency upgrades make this mandatory.
 - No public deployment, private dataset access, paid API, raw sequence processing, pathogen processing, causal inference, or external LLM call was performed.
+- ECC trash-guard review: the installed hook is unavailable because `trash-guard.py` imports `protected_paths` from its missing `rstack/tools/` location while the module is packaged only under sibling `rstack/harness/`. Direct hook execution was manually checked with the harness path supplied, including deletion triage and body execution; the installed hook tests/source were reviewed. The host hook remains fail-open and was not changed because it is outside this repository.
 
 ## Next ticket
 

@@ -4,8 +4,9 @@ import io
 
 import polars as pl
 import pytest
-from concordia_contracts import DataCategory, ModalitySpec
+from concordia_contracts import AnalysisPlan, DataCategory, ModalitySpec
 from concordia_core import ConcordiaWorkflow, ScopeViolation, WorkflowError
+from concordia_core.workflow import _digest
 
 
 def specs() -> list[ModalitySpec]:
@@ -118,3 +119,47 @@ def test_size_limit_and_target_leakage_are_rejected() -> None:
     leaking = valid_csv().replace(b"rna__gene_a", b"rna__outcome_score")
     with pytest.raises(WorkflowError, match="target-like"):
         instance.register_dataset(project.project_id, "cohort.csv", leaking, "fixture", "CC0", specs())
+
+
+def test_schema_and_numeric_boundaries_are_rejected() -> None:
+    instance, project = workflow()
+    malformed = b"sample_id,cohort,outcome,rna__gene_a,protein__protein_a\ns1,a,0,1\n"
+    with pytest.raises(WorkflowError, match="declared column schema"):
+        instance.register_dataset(project.project_id, "cohort.csv", malformed, "fixture", "CC0", specs(), "text/csv")
+    unknown = valid_csv().replace(b",protein__protein_a", b",unexpected")
+    with pytest.raises(WorkflowError, match="unrecognized"):
+        instance.register_dataset(project.project_id, "cohort.csv", unknown, "fixture", "CC0", specs(), "text/csv")
+    non_finite = valid_csv().replace(b",1.0,", b",nan,")
+    with pytest.raises(WorkflowError, match="non-finite"):
+        instance.register_dataset(project.project_id, "cohort.csv", non_finite, "fixture", "CC0", specs(), "text/csv")
+
+
+def test_modality_policy_and_blocked_quality_cannot_be_overridden() -> None:
+    instance, project = workflow()
+    rejecting = [specs()[0].model_copy(update={"allowed_missingness": "reject"}), specs()[1]]
+    with pytest.raises(WorkflowError, match="not allowed"):
+        instance.register_dataset(project.project_id, "cohort.csv", valid_csv(), "fixture", "CC0", rejecting, "text/csv")
+    two_cohort = valid_csv().replace(b"s3,c,0,,4.0", b"s3,b,0,,4.0")
+    manifest, quality = instance.register_dataset(project.project_id, "cohort.csv", two_cohort, "fixture", "CC0", specs(), "text/csv")
+    acknowledgement = instance.acknowledge(manifest.dataset_id, [warning.warning_id for warning in quality.warnings], quality.digest)
+    assert acknowledgement.dataset_id == manifest.dataset_id
+    assert instance.datasets[manifest.dataset_id].manifest.quality_status == "blocked"
+    fields = {
+        "dataset_id": manifest.dataset_id,
+        "quality_acknowledgement_id": acknowledgement.acknowledgement_id,
+        "artifact_sha256": manifest.normalized_sha256,
+        "analysis_unit": "sample",
+        "operation_id": "test_operation",
+        "operation_version": "1",
+        "declared_target": "outcome",
+        "modality_ids": tuple(item.modality_id for item in specs()),
+        "missing_modality_policy": "explicit_mask",
+        "calibration_policy": "held_out",
+        "validated_options": {},
+        "assumption_notes": (),
+    }
+    plan = AnalysisPlan(
+        plan_id=__import__("uuid").uuid4(), plan_hash=_digest(fields), state="draft", **fields
+    )
+    with pytest.raises(WorkflowError, match="quality is blocked"):
+        instance.create_plan(plan)

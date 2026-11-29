@@ -64,13 +64,19 @@ def test_complete_synthetic_journey() -> None:
                 "warning_ids": [warning["warning_id"] for warning in quality["warnings"]],
             },
         )
-        assert acknowledged.status_code == 200
+        assert acknowledged.status_code == 201
+        acknowledgement_id = acknowledged.json()["acknowledgement_id"]
+        assert acknowledged.json()["dataset_id"] == manifest["dataset_id"]
+        assert acknowledged.json()["quality_report_id"] == manifest["quality_report_id"]
+        assert acknowledged.json()["quality_digest"] == quality["digest"]
+        assert acknowledged.json()["warning_ids"] == [item["warning_id"] for item in quality["warnings"]]
+        assert acknowledged.json()["acknowledged_at"]
         plan = client.post(
             "/api/v1/analysis-plans",
             headers=headers,
             json={
                 "dataset_id": manifest["dataset_id"],
-                "quality_acknowledgement_id": manifest["quality_report_id"],
+                "quality_acknowledgement_id": acknowledgement_id,
                 "modality_ids": ["rna", "protein"],
             },
         )

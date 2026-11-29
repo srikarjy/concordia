@@ -179,7 +179,9 @@ def get_quality(dataset_id: UUID) -> object:
 
 
 @app.post(
-    "/api/v1/datasets/{dataset_id}/acknowledgements", dependencies=[Depends(require_local_token)]
+    "/api/v1/datasets/{dataset_id}/acknowledgements",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_local_token)],
 )
 def acknowledge(dataset_id: UUID, request: AcknowledgementRequest) -> object:
     return workflow.acknowledge(dataset_id, request.warning_ids, request.digest)
@@ -192,6 +194,8 @@ def acknowledge(dataset_id: UUID, request: AcknowledgementRequest) -> object:
 )
 def create_plan(request: PlanCreate) -> object:
     dataset = workflow._dataset(request.dataset_id)
+    if dataset.acknowledgement is None:
+        raise WorkflowError("acknowledge dataset warnings before planning")
     if set(request.modality_ids) != {item.modality_id for item in dataset.manifest.modalities}:
         raise WorkflowError("plan modality set must match the registered dataset")
     fields = {

@@ -72,6 +72,15 @@ class QualityReport(Contract):
     blocked_reasons: tuple[str, ...] = ()
 
 
+class QualityAcknowledgement(Contract):
+    acknowledgement_id: UUID
+    dataset_id: UUID
+    quality_report_id: UUID
+    quality_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    warning_ids: tuple[str, ...] = ()
+    acknowledged_at: datetime
+
+
 class AnalysisPlan(Contract):
     plan_id: UUID
     dataset_id: UUID

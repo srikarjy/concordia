@@ -29,11 +29,21 @@ class ConcordiaClient:
     def create_project(self, name: str, purpose: str, data_category: str = "synthetic_multiomics") -> Any:
         return self._request("POST", "/api/v1/projects", json={"name": name, "purpose": purpose, "data_category": data_category})
 
-    def upload_csv(self, project_id: UUID | str, csv_path: Path, modalities: list[dict[str, str]], source_label: str = "local", license_name: str = "user-declared") -> Any:
-        with csv_path.open("rb") as handle:
-            files = {"file": (csv_path.name, handle, "text/csv")}
+    def upload_dataset(self, project_id: UUID | str, dataset_path: Path, modalities: list[dict[str, str]], source_label: str = "local", license_name: str = "user-declared") -> Any:
+        suffix = dataset_path.suffix.lower()
+        content_type = {
+            ".csv": "text/csv",
+            ".parquet": "application/octet-stream",
+        }.get(suffix)
+        if content_type is None:
+            raise ValueError("dataset_path must have a .csv or .parquet suffix")
+        with dataset_path.open("rb") as handle:
+            files = {"file": (dataset_path.name, handle, content_type)}
             data = {"source_label": source_label, "license_name": license_name, "modalities": json.dumps(modalities)}
             return self._request("POST", f"/api/v1/projects/{project_id}/datasets", files=files, data=data)
+
+    def upload_csv(self, project_id: UUID | str, csv_path: Path, modalities: list[dict[str, str]], source_label: str = "local", license_name: str = "user-declared") -> Any:
+        return self.upload_dataset(project_id, csv_path, modalities, source_label, license_name)
 
     def quality(self, dataset_id: UUID | str) -> Any:
         return self._request("GET", f"/api/v1/datasets/{dataset_id}/quality")
