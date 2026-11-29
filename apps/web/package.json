@@ -3,6 +3,6 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "scripts": {"build": "tsc --noEmit"},
+  "scripts": {"build": "tsc --noEmit", "check": "node --check src/main.js"},
   "devDependencies": {"typescript": "^5.7.0"}
 }

@@ -1,5 +1,6 @@
 from .models import (
     AnalysisPlan,
+    DataCategory,
     DatasetManifest,
     ErrorBody,
     ErrorEnvelope,
@@ -8,10 +9,12 @@ from .models import (
     Project,
     QualityReport,
     Run,
+    WarningRecord,
 )
 
 __all__ = [
     "AnalysisPlan",
+    "DataCategory",
     "DatasetManifest",
     "ErrorBody",
     "ErrorEnvelope",
@@ -20,4 +23,5 @@ __all__ = [
     "Project",
     "QualityReport",
     "Run",
+    "WarningRecord",
 ]

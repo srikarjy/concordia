@@ -4,7 +4,22 @@
   "paths": {
     "/health/live": {"get": {"operationId": "live"}},
     "/health/ready": {"get": {"operationId": "ready"}},
-    "/api/v1/capabilities": {"get": {"operationId": "capabilities"}}
+    "/api/v1/capabilities": {"get": {"operationId": "capabilities"}},
+    "/api/v1/projects": {},
+    "/api/v1/projects/{project_id}/datasets": {},
+    "/api/v1/datasets/{dataset_id}": {},
+    "/api/v1/datasets/{dataset_id}/quality": {},
+    "/api/v1/datasets/{dataset_id}/acknowledgements": {},
+    "/api/v1/analysis-plans": {},
+    "/api/v1/analysis-plans/{plan_id}/approve": {},
+    "/api/v1/runs": {},
+    "/api/v1/runs/{run_id}": {},
+    "/api/v1/runs/{run_id}/results": {},
+    "/api/v1/runs/{run_id}/findings": {},
+    "/api/v1/runs/{run_id}/manifest": {},
+    "/api/v1/runs/{run_id}/evidence": {},
+    "/api/v1/runs/{run_id}/report": {},
+    "/api/v1/runs/{run_id}/explanations": {}
   },
   "x-phase": "0-foundation"
 }

@@ -1,0 +1,538 @@
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+import random
+import time
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+from uuid import UUID, uuid4
+
+import numpy as np
+from concordia_contracts import (
+    AnalysisPlan,
+    DataCategory,
+    DatasetManifest,
+    EvidenceBundle,
+    ModalitySpec,
+    Project,
+    QualityReport,
+    Run,
+    WarningRecord,
+)
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _digest(value: bytes | str | dict[str, Any]) -> str:
+    if isinstance(value, bytes):
+        payload = value
+    elif isinstance(value, str):
+        payload = value.encode()
+    else:
+        payload = json.dumps(_json(value), sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _json(value: Any) -> Any:
+    if isinstance(value, UUID):
+        return str(value)
+    if isinstance(value, datetime):
+        return value.isoformat()
+    if isinstance(value, tuple):
+        return [_json(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): _json(item) for key, item in value.items()}
+    return value
+
+
+@dataclass
+class DatasetState:
+    manifest: DatasetManifest
+    quality: QualityReport
+    rows: list[dict[str, Any]]
+    original_bytes: bytes
+    acknowledged: bool = False
+
+
+@dataclass
+class RunState:
+    run: Run
+    results: dict[str, Any] = field(default_factory=dict)
+    findings: list[dict[str, Any]] = field(default_factory=list)
+    evidence: EvidenceBundle | None = None
+    report: str = ""
+
+
+class ScopeViolation(ValueError):
+    pass
+
+
+class WorkflowError(ValueError):
+    pass
+
+
+class ConcordiaWorkflow:
+    """In-process Phase 1-4 workflow used by the local API and SDK.
+
+    The store is intentionally local and injectable. It is suitable for the single-user
+    synthetic demo; persistence and authorization adapters remain explicit next steps.
+    """
+
+    max_upload_bytes = 20 * 1024 * 1024
+    forbidden_header_terms = ("email", "patient", "mrn", "ssn", "address", "phone", "name")
+
+    def __init__(self) -> None:
+        self.projects: dict[UUID, Project] = {}
+        self.datasets: dict[UUID, DatasetState] = {}
+        self.plans: dict[UUID, AnalysisPlan] = {}
+        self.runs: dict[UUID, RunState] = {}
+
+    def create_project(self, name: str, purpose: str, data_category: DataCategory) -> Project:
+        project = Project(
+            project_id=uuid4(),
+            name=name,
+            purpose=purpose,
+            data_category=data_category,
+            created_at=_now(),
+        )
+        self.projects[project.project_id] = project
+        return project
+
+    def register_dataset(
+        self,
+        project_id: UUID,
+        filename: str,
+        payload: bytes,
+        source_label: str,
+        license_name: str,
+        modalities: list[ModalitySpec],
+    ) -> tuple[DatasetManifest, QualityReport]:
+        if project_id not in self.projects:
+            raise WorkflowError("project not found")
+        if len(payload) > self.max_upload_bytes:
+            raise WorkflowError("upload exceeds the 20 MiB Phase 1 limit")
+        if (
+            Path(filename).name != filename
+            or ".." in filename
+            or not filename.lower().endswith(".csv")
+        ):
+            raise WorkflowError("only a safe local CSV filename is accepted")
+        if b"\x00" in payload:
+            raise WorkflowError("binary or NUL-containing input is rejected")
+        try:
+            text = payload.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise WorkflowError("input must be UTF-8 CSV") from exc
+        if not modalities:
+            raise WorkflowError("at least one modality specification is required")
+        reader = csv.DictReader(io.StringIO(text))
+        headers = reader.fieldnames or []
+        required = {"sample_id", "cohort", "outcome"}
+        if not required.issubset(headers):
+            raise WorkflowError(f"CSV must include columns: {', '.join(sorted(required))}")
+        lowered = [header.lower() for header in headers]
+        if any(term in header for header in lowered for term in self.forbidden_header_terms):
+            raise ScopeViolation("direct-identifier-like column rejected by scope policy")
+        modality_ids = {item.modality_id for item in modalities}
+        modality_columns: dict[str, list[str]] = {item: [] for item in modality_ids}
+        for header in headers:
+            if "__" in header:
+                modality, _feature = header.split("__", 1)
+                if modality not in modality_ids:
+                    raise WorkflowError(f"column {header!r} has no declared modality")
+                modality_columns[modality].append(header)
+        if any(not columns for columns in modality_columns.values()):
+            raise WorkflowError(
+                "every declared modality must have at least one modality__feature column"
+            )
+        rows: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for raw in reader:
+            sample_id = (raw.get("sample_id") or "").strip()
+            cohort = (raw.get("cohort") or "").strip()
+            if not sample_id or not cohort or sample_id in seen:
+                raise WorkflowError(
+                    "sample_id and cohort are required and sample_id must be unique"
+                )
+            seen.add(sample_id)
+            try:
+                outcome = float(raw.get("outcome") or "")
+            except ValueError as exc:
+                raise WorkflowError("outcome must be numeric") from exc
+            row: dict[str, Any] = {"sample_id": sample_id, "cohort": cohort, "outcome": outcome}
+            row["modalities"] = {}
+            row["availability"] = {}
+            for modality, columns in modality_columns.items():
+                values: list[float | None] = []
+                for column in columns:
+                    value = (raw.get(column) or "").strip()
+                    if value == "":
+                        values.append(None)
+                    else:
+                        try:
+                            values.append(float(value))
+                        except ValueError as exc:
+                            raise WorkflowError(f"non-numeric feature value in {column}") from exc
+                row["modalities"][modality] = values
+                row["availability"][modality] = any(value is not None for value in values)
+            rows.append(row)
+        if not rows:
+            raise WorkflowError("zero-row input is rejected")
+        missingness = {
+            modality: round(sum(not row["availability"][modality] for row in rows) / len(rows), 6)
+            for modality in modality_ids
+        }
+        warnings: list[WarningRecord] = []
+        for modality, fraction in missingness.items():
+            if fraction > 0:
+                warnings.append(
+                    WarningRecord(
+                        warning_id=f"missing-{modality}",
+                        rule_id="MODALITY_MISSINGNESS",
+                        severity="warning",
+                        message=f"{fraction:.1%} of rows lack usable {modality} features; explicit masks are retained.",
+                    )
+                )
+        cohorts = {row["cohort"] for row in rows}
+        if len(cohorts) < 3:
+            warnings.append(
+                WarningRecord(
+                    warning_id="few-cohorts",
+                    rule_id="LEAKAGE_RESISTANT_SPLIT",
+                    severity="block",
+                    message="At least three cohorts are required for held-out cohort evaluation.",
+                )
+            )
+        normalized = {
+            "schema_version": "1.0",
+            "rows": rows,
+            "modalities": [_json(item.model_dump()) for item in modalities],
+            "missingness_summary": missingness,
+        }
+        normalized_bytes = json.dumps(normalized, sort_keys=True, separators=(",", ":")).encode()
+        dataset_id, artifact_id, quality_id = uuid4(), uuid4(), uuid4()
+        quality = QualityReport(
+            quality_report_id=quality_id,
+            dataset_id=dataset_id,
+            digest=_digest(normalized_bytes),
+            eligible=not any(item.severity == "block" for item in warnings),
+            row_count=len(rows),
+            modality_inventory=tuple(sorted(modality_ids)),
+            missingness_summary=missingness,
+            warnings=tuple(warnings),
+            blocked_reasons=tuple(item.message for item in warnings if item.severity == "block"),
+        )
+        manifest = DatasetManifest(
+            dataset_id=dataset_id,
+            project_id=project_id,
+            data_category=self.projects[project_id].data_category,
+            source_label=source_label,
+            license=license_name,
+            modalities=tuple(modalities),
+            original_sha256=_digest(payload),
+            normalized_artifact_id=artifact_id,
+            normalized_sha256=_digest(normalized_bytes),
+            quality_status="review_required" if warnings else "approved",
+            quality_report_id=quality_id,
+        )
+        self.datasets[dataset_id] = DatasetState(manifest, quality, rows, payload)
+        return manifest, quality
+
+    def acknowledge(self, dataset_id: UUID, warning_ids: list[str], digest: str) -> DatasetManifest:
+        state = self._dataset(dataset_id)
+        if digest != state.quality.digest:
+            raise WorkflowError("quality digest mismatch")
+        expected = {item.warning_id for item in state.quality.warnings}
+        if set(warning_ids) != expected:
+            raise WorkflowError("all current quality warnings must be explicitly acknowledged")
+        state.acknowledged = True
+        state.manifest = state.manifest.model_copy(update={"quality_status": "approved"})
+        return state.manifest
+
+    def create_plan(self, plan: AnalysisPlan) -> AnalysisPlan:
+        state = self._dataset(plan.dataset_id)
+        if not state.acknowledged and state.quality.warnings:
+            raise WorkflowError("acknowledge dataset warnings before planning")
+        if plan.artifact_sha256 != state.manifest.normalized_sha256:
+            raise WorkflowError("plan artifact digest does not match dataset")
+        computed = _digest(
+            {
+                key: value
+                for key, value in plan.model_dump(mode="json").items()
+                if key not in {"plan_id", "plan_hash", "state"}
+            }
+        )
+        if computed != plan.plan_hash:
+            raise WorkflowError("plan hash mismatch")
+        self.plans[plan.plan_id] = plan
+        return plan
+
+    def approve_plan(self, plan_id: UUID, plan_hash: str) -> AnalysisPlan:
+        plan = self._plan(plan_id)
+        if plan.plan_hash != plan_hash:
+            raise WorkflowError("approval hash mismatch")
+        approved = plan.model_copy(update={"state": "approved"})
+        self.plans[plan_id] = approved
+        return approved
+
+    def execute(self, plan_id: UUID) -> RunState:
+        plan = self._plan(plan_id)
+        if plan.state != "approved":
+            raise WorkflowError("approve the plan before starting a run")
+        state = self._dataset(plan.dataset_id)
+        run_id = uuid4()
+        started = time.perf_counter()
+        run = Run(
+            run_id=run_id,
+            plan_id=plan.plan_id,
+            plan_hash=plan.plan_hash,
+            status="running",
+            stage="training",
+            attempt=1,
+            resource_limits={"memory_mb": 2048, "deadline_seconds": 60},
+            created_at=_now(),
+        )
+        result = self._benchmark(
+            state.rows,
+            tuple(item.modality_id for item in state.manifest.modalities),
+            plan.validated_options,
+        )
+        findings = self._findings(state.quality, result)
+        bundle_payload = {"plan": _json(plan.model_dump()), "result": result, "findings": findings}
+        manifest_digest = _digest(bundle_payload)
+        bundle = EvidenceBundle(
+            bundle_id=uuid4(),
+            run_id=run_id,
+            manifest_digest=manifest_digest,
+            source_refs=(state.manifest.normalized_artifact_id,),
+            result_refs=(),
+            findings=(),
+            chart_specs=(),
+            provenance={
+                "dataset_sha256": state.manifest.normalized_sha256,
+                "method": plan.operation_id,
+            },
+            limitations=tuple(item["limitation"] for item in findings if item.get("limitation")),
+            bundle_digest=_digest({"manifest_digest": manifest_digest, "result": result}),
+        )
+        duration_ms = round((time.perf_counter() - started) * 1000, 3)
+        result["runtime_ms"] = duration_ms
+        run = run.model_copy(update={"status": "published", "stage": "published"})
+        run_state = RunState(
+            run,
+            result,
+            findings,
+            bundle,
+            self._render_report(state.manifest, result, findings, bundle),
+        )
+        self.runs[run_id] = run_state
+        return run_state
+
+    def _benchmark(
+        self, rows: list[dict[str, Any]], modalities: tuple[str, ...], options: dict[str, Any]
+    ) -> dict[str, Any]:
+        seed = int(options.get("seed", 17))
+        rng = random.Random(seed)
+        cohorts = sorted({row["cohort"] for row in rows})
+        if len(cohorts) < 3:
+            raise WorkflowError("at least three cohorts are required for evaluation")
+        rng.shuffle(cohorts)
+        n_train = max(1, int(len(cohorts) * 0.6))
+        n_cal = max(1, int(len(cohorts) * 0.2))
+        train_cohorts = set(cohorts[:n_train])
+        cal_cohorts = set(cohorts[n_train : n_train + n_cal])
+        test_cohorts = set(cohorts[n_train + n_cal :]) or {cohorts[-1]}
+        train = [row for row in rows if row["cohort"] in train_cohorts]
+        calibration = [row for row in rows if row["cohort"] in cal_cohorts]
+        test = [row for row in rows if row["cohort"] in test_cohorts]
+        if not calibration or not test:
+            raise WorkflowError("split produced an empty calibration or test cohort")
+        x_train = np.asarray([self._features(row, modalities) for row in train], dtype=float)
+        y_train = np.asarray([row["outcome"] for row in train], dtype=float)
+        x_cal = np.asarray([self._features(row, modalities) for row in calibration], dtype=float)
+        x_test = np.asarray([self._features(row, modalities) for row in test], dtype=float)
+        y_test = np.asarray([row["outcome"] for row in test], dtype=float)
+        proposed = self._fit_logistic(x_train, y_train)
+        proposed_cal = self._predict(proposed, x_cal)
+        proposed_test = self._predict(proposed, x_test)
+        majority = float(np.mean(y_train))
+        baseline_test = np.full_like(y_test, majority)
+        threshold = (
+            float(np.quantile(np.abs(proposed_cal - 0.5), 0.2) + 0.5)
+            if len(proposed_cal) > 1
+            else 0.6
+        )
+        proposed_metrics = self._metrics(y_test, proposed_test, threshold)
+        baseline_metrics = self._metrics(y_test, baseline_test, 0.0)
+        missing_eval: dict[str, Any] = {}
+        for index, modality in enumerate(modalities):
+            masked = x_test.copy()
+            masked[:, index] = 0.0
+            masked[:, len(modalities) + index] = 0.0
+            missing_eval[modality] = self._metrics(
+                y_test, self._predict(proposed, masked), threshold
+            )
+        return {
+            "seed": seed,
+            "method": "modality_adaptive_gated_linear_v1",
+            "modalities": list(modalities),
+            "split": {
+                "train_cohorts": sorted(train_cohorts),
+                "calibration_cohorts": sorted(cal_cohorts),
+                "test_cohorts": sorted(test_cohorts),
+            },
+            "n_rows": {"train": len(train), "calibration": len(calibration), "test": len(test)},
+            "baselines": {"majority": baseline_metrics},
+            "proposed": proposed_metrics,
+            "missing_modality": missing_eval,
+            "calibration_threshold": threshold,
+            "predictions": [
+                {"sample_id": row["sample_id"], "y": float(y), "p": float(p)}
+                for row, y, p in zip(test, y_test, proposed_test, strict=True)
+            ],
+        }
+
+    @staticmethod
+    def _features(row: dict[str, Any], modalities: tuple[str, ...]) -> list[float]:
+        means: list[float] = []
+        masks: list[float] = []
+        for modality in modalities:
+            values = [value for value in row["modalities"][modality] if value is not None]
+            means.append(float(np.mean(values)) if values else 0.0)
+            masks.append(float(row["availability"][modality]))
+        return means + masks
+
+    @staticmethod
+    def _fit_logistic(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        x_aug = np.column_stack([np.ones(len(x)), x])
+        weights = np.zeros(x_aug.shape[1])
+        for _ in range(600):
+            probabilities = 1 / (1 + np.exp(-np.clip(x_aug @ weights, -30, 30)))
+            gradient = (x_aug.T @ (probabilities - y)) / max(1, len(y)) + 0.01 * np.r_[
+                0, weights[1:]
+            ]
+            weights -= 0.15 * gradient
+        return weights
+
+    @staticmethod
+    def _predict(weights: np.ndarray, x: np.ndarray) -> np.ndarray:
+        x_aug = np.column_stack([np.ones(len(x)), x])
+        return np.asarray(1 / (1 + np.exp(-np.clip(x_aug @ weights, -30, 30))))
+
+    @staticmethod
+    def _metrics(
+        y: np.ndarray, probabilities: np.ndarray, abstain_threshold: float
+    ) -> dict[str, Any]:
+        predicted = probabilities >= 0.5
+        confidence = np.maximum(probabilities, 1 - probabilities)
+        abstain = (
+            confidence < abstain_threshold
+            if abstain_threshold > 0.5
+            else np.zeros(len(y), dtype=bool)
+        )
+        brier = float(np.mean((probabilities - y) ** 2))
+        ece = 0.0
+        for lower, upper in ((0.0, 0.5), (0.5, 0.75), (0.75, 1.01)):
+            mask = (confidence >= lower) & (confidence < upper)
+            if np.any(mask):
+                ece += float(np.mean(mask)) * abs(
+                    float(np.mean(confidence[mask])) - float(np.mean(predicted[mask] == y[mask]))
+                )
+        return {
+            "accuracy": round(float(np.mean(predicted == y)), 6),
+            "brier": round(brier, 6),
+            "ece": round(ece, 6),
+            "abstain_rate": round(float(np.mean(abstain)), 6),
+            "n": int(len(y)),
+        }
+
+    @staticmethod
+    def _findings(quality: QualityReport, result: dict[str, Any]) -> list[dict[str, Any]]:
+        findings = [
+            {
+                "id": warning.warning_id,
+                "severity": warning.severity,
+                "message": warning.message,
+                "limitation": warning.message,
+            }
+            for warning in quality.warnings
+        ]
+        ece = float(result["proposed"]["ece"])
+        findings.append(
+            {
+                "id": "calibration",
+                "severity": "warning" if ece > 0.15 else "info",
+                "message": f"Held-out expected calibration error is {ece:.3f}.",
+                "limitation": "Calibration is estimated on the synthetic held-out split and is not clinical validation.",
+            }
+        )
+        return findings
+
+    @staticmethod
+    def _render_report(
+        manifest: DatasetManifest,
+        result: dict[str, Any],
+        findings: list[dict[str, Any]],
+        bundle: EvidenceBundle,
+    ) -> str:
+        lines = [
+            "# Concordia reproducible evidence report",
+            "",
+            "## Scope",
+            "Synthetic or permitted derived multi-omics observational data only. Results are associational and not clinical or causal.",
+            "",
+            "## Evaluation",
+            f"Method: `{result['method']}`",
+            f"Modalities: {', '.join(result['modalities'])}",
+            f"Split: `{json.dumps(result['split'], sort_keys=True)}`",
+            "",
+            "| Method | Accuracy | Brier | ECE | Abstain rate |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for name, metrics in [
+            ("Majority baseline", result["baselines"]["majority"]),
+            ("Mask-aware gated model", result["proposed"]),
+        ]:
+            lines.append(
+                f"| {name} | {metrics['accuracy']:.3f} | {metrics['brier']:.3f} | {metrics['ece']:.3f} | {metrics['abstain_rate']:.3f} |"
+            )
+        lines += ["", "## Missing-modality stress test", ""]
+        for modality, metrics in result["missing_modality"].items():
+            lines.append(
+                f"- Without `{modality}`: accuracy {metrics['accuracy']:.3f}, Brier {metrics['brier']:.3f}, ECE {metrics['ece']:.3f}."
+            )
+        lines += [
+            "",
+            "## Findings and limitations",
+            *[f"- [{item['severity']}] {item['message']}" for item in findings],
+            "",
+            f"Evidence bundle digest: `{bundle.bundle_digest}`",
+            "",
+            "Generated deterministically by Concordia; no language model contributed numeric values.",
+        ]
+        return "\n".join(lines) + "\n"
+
+    def _dataset(self, dataset_id: UUID) -> DatasetState:
+        try:
+            return self.datasets[dataset_id]
+        except KeyError as exc:
+            raise WorkflowError("dataset not found") from exc
+
+    def _plan(self, plan_id: UUID) -> AnalysisPlan:
+        try:
+            return self.plans[plan_id]
+        except KeyError as exc:
+            raise WorkflowError("analysis plan not found") from exc
+
+    def get_run(self, run_id: UUID) -> RunState:
+        try:
+            return self.runs[run_id]
+        except KeyError as exc:
+            raise WorkflowError("run not found") from exc
