@@ -84,17 +84,21 @@ def test_complete_synthetic_journey() -> None:
         approved = client.post(
             f"/api/v1/analysis-plans/{plan.json()['plan_id']}/approve",
             headers=headers,
-            params={"plan_hash": plan.json()["plan_hash"]},
+            json={"digest": plan.json()["plan_hash"], "confirmation": True},
         )
         assert approved.status_code == 200
         run = client.post(
-            "/api/v1/runs", headers=headers, params={"plan_id": plan.json()["plan_id"]}
+            "/api/v1/runs", headers={**headers, "Idempotency-Key": "phase2-e2e-run-1"},
+            json={"plan_id": plan.json()["plan_id"]},
         )
         assert run.status_code == 202
         run_id = run.json()["run_id"]
         result = client.get(f"/api/v1/runs/{run_id}/results", headers=headers)
         assert result.status_code == 200
         assert result.json()["method"] == "modality_adaptive_gated_linear_v1"
+        manifest_response = client.get(f"/api/v1/runs/{run_id}/manifest", headers=headers)
+        assert manifest_response.status_code == 200
+        assert manifest_response.json()["manifest"]["plan_hash"] == plan.json()["plan_hash"]
         report = client.get(f"/api/v1/runs/{run_id}/report", headers=headers)
         assert report.status_code == 200
         assert "Missing-modality stress test" in report.text

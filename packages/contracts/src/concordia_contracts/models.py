@@ -94,6 +94,9 @@ class AnalysisPlan(Contract):
     missing_modality_policy: Literal["explicit_mask", "complete_case", "not_applicable"]
     calibration_policy: Literal["held_out", "not_applicable"]
     validated_options: dict[str, Any] = Field(default_factory=dict)
+    groups: tuple[str, ...] = ()
+    inclusion_criteria: str = Field(default="all_eligible_rows", max_length=500)
+    resource_limits: dict[str, int] = Field(default_factory=dict)
     assumption_notes: tuple[str, ...] = ()
     plan_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     state: Literal["draft", "approved"]
@@ -114,6 +117,56 @@ class Run(Contract):
     calibration_refs: tuple[UUID, ...] = ()
     missing_modality_evaluation_refs: tuple[UUID, ...] = ()
     failure_code: str | None = None
+    run_manifest_id: UUID | None = None
+    result_artifact_id: UUID | None = None
+    diagnostic_artifact_id: UUID | None = None
+    idempotency_key: str | None = Field(default=None, max_length=200)
+
+
+class RunManifest(Contract):
+    run_manifest_id: UUID
+    run_id: UUID
+    plan_id: UUID
+    dataset_id: UUID
+    input_artifact_id: UUID
+    input_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    plan_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    method_id: str = Field(min_length=1, max_length=100)
+    method_version: str = Field(min_length=1, max_length=40)
+    source_commit: str = Field(min_length=1, max_length=100)
+    lock_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    runtime_ms: float = Field(ge=0)
+    peak_memory_kb: int = Field(ge=0)
+    status: Literal["published", "failed", "cancelled", "blocked"]
+    result_artifact_id: UUID | None = None
+    diagnostic_artifact_id: UUID | None = None
+    result_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    diagnostic_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    split_manifest: dict[str, Any] = Field(default_factory=dict)
+    calibration_manifest: dict[str, Any] = Field(default_factory=dict)
+    missing_modality_manifest: dict[str, Any] = Field(default_factory=dict)
+    limitations: tuple[str, ...] = ()
+    manifest_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    created_at: datetime
+
+
+class ResultRow(Contract):
+    result_id: UUID
+    run_id: UUID
+    metric: str = Field(min_length=1, max_length=120)
+    value: float | None = None
+    unit: str | None = Field(default=None, max_length=80)
+    numerator: int | None = None
+    denominator: int | None = None
+    lower: float | None = None
+    upper: float | None = None
+    uncertainty_method: str | None = Field(default=None, max_length=120)
+    calibration_status: str | None = Field(default=None, max_length=120)
+    modality_mask: dict[str, int] = Field(default_factory=dict)
+    applicability_status: Literal["estimable", "not_estimable"]
+    method_id: str = Field(min_length=1, max_length=100)
+    method_version: str = Field(min_length=1, max_length=40)
+    limitation: str | None = Field(default=None, max_length=1000)
 
 
 class EvidenceBundle(Contract):

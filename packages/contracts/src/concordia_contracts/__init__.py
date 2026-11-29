@@ -9,7 +9,9 @@ from .models import (
     Project,
     QualityAcknowledgement,
     QualityReport,
+    ResultRow,
     Run,
+    RunManifest,
     WarningRecord,
 )
 
@@ -24,6 +26,8 @@ __all__ = [
     "Project",
     "QualityAcknowledgement",
     "QualityReport",
+    "ResultRow",
     "Run",
+    "RunManifest",
     "WarningRecord",
 ]

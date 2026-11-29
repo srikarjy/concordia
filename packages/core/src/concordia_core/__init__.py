@@ -1,4 +1,4 @@
 from .worker import FakeWorker
-from .workflow import ConcordiaWorkflow, ScopeViolation, WorkflowError
+from .workflow import REGISTERED_METHODS, ConcordiaWorkflow, ScopeViolation, WorkflowError
 
-__all__ = ["ConcordiaWorkflow", "FakeWorker", "ScopeViolation", "WorkflowError"]
+__all__ = ["ConcordiaWorkflow", "FakeWorker", "REGISTERED_METHODS", "ScopeViolation", "WorkflowError"]

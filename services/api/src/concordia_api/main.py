@@ -7,9 +7,26 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from concordia_contracts import AnalysisPlan, DataCategory, ErrorBody, ErrorEnvelope, ModalitySpec
-from concordia_core import ConcordiaWorkflow, FakeWorker, ScopeViolation, WorkflowError
+from concordia_core import (
+    REGISTERED_METHODS,
+    ConcordiaWorkflow,
+    FakeWorker,
+    ScopeViolation,
+    WorkflowError,
+)
 from concordia_storage import SQLiteIngestionRepository, SQLiteMetadataStore
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, status
+from fastapi import (
+    Body,
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    Header,
+    HTTPException,
+    Query,
+    UploadFile,
+    status,
+)
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -44,6 +61,23 @@ class PlanCreate(BaseModel):
     missing_modality_policy: str = "explicit_mask"
     calibration_policy: str = "held_out"
     seed: int = Field(default=17, ge=0, le=100000)
+    groups: list[str] = []
+    inclusion_criteria: str = Field(default="all_eligible_rows", max_length=500)
+    deadline_seconds: int = Field(default=60, ge=1, le=60)
+    memory_mb: int = Field(default=2048, ge=64, le=2048)
+
+
+class PlanApproval(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    confirmation: bool = False
+
+
+class RunCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    plan_id: UUID
 
 
 class ExplanationRequest(BaseModel):
@@ -115,7 +149,7 @@ def capabilities() -> dict[str, object]:
         "schema_version": "1.0",
         "status": "foundation-plus-workflow",
         "data_categories": [item.value for item in DataCategory],
-        "operations": ["modality_adaptive_gated_linear_v1"],
+        "operations": sorted(REGISTERED_METHODS),
         "llm_runtime": False,
     }
 
@@ -194,7 +228,7 @@ def acknowledge(dataset_id: UUID, request: AcknowledgementRequest) -> object:
 )
 def create_plan(request: PlanCreate) -> object:
     dataset = workflow._dataset(request.dataset_id)
-    if dataset.acknowledgement is None:
+    if dataset.quality.warnings and dataset.acknowledgement is None:
         raise WorkflowError("acknowledge dataset warnings before planning")
     if set(request.modality_ids) != {item.modality_id for item in dataset.manifest.modalities}:
         raise WorkflowError("plan modality set must match the registered dataset")
@@ -210,6 +244,9 @@ def create_plan(request: PlanCreate) -> object:
         "missing_modality_policy": request.missing_modality_policy,
         "calibration_policy": request.calibration_policy,
         "validated_options": {"seed": request.seed},
+        "groups": tuple(request.groups),
+        "inclusion_criteria": request.inclusion_criteria,
+        "resource_limits": {"deadline_seconds": request.deadline_seconds, "memory_mb": request.memory_mb},
         "assumption_notes": (
             "Synthetic or permitted derived features; associational evaluation only.",
         ),
@@ -228,8 +265,15 @@ def create_plan(request: PlanCreate) -> object:
 
 
 @app.post("/api/v1/analysis-plans/{plan_id}/approve", dependencies=[Depends(require_local_token)])
-def approve_plan(plan_id: UUID, plan_hash: str) -> object:
-    return workflow.approve_plan(plan_id, plan_hash)
+def approve_plan(
+    plan_id: UUID,
+    request: Annotated[PlanApproval | None, Body()] = None,
+    plan_hash: Annotated[str | None, Query()] = None,
+) -> object:
+    digest = (request.digest if request else None) or plan_hash
+    if not digest or (request is not None and not request.confirmation):
+        raise HTTPException(status_code=422, detail="plan approval requires digest and confirmation")
+    return workflow.approve_plan(plan_id, digest)
 
 
 @app.post(
@@ -237,8 +281,15 @@ def approve_plan(plan_id: UUID, plan_hash: str) -> object:
     status_code=status.HTTP_202_ACCEPTED,
     dependencies=[Depends(require_local_token)],
 )
-def start_run(plan_id: UUID) -> object:
-    return workflow.execute(plan_id).run
+def start_run(
+    request: Annotated[RunCreate | None, Body()] = None,
+    plan_id: Annotated[UUID | None, Query()] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+) -> object:
+    selected_plan = request.plan_id if request else plan_id
+    if selected_plan is None:
+        raise HTTPException(status_code=422, detail="plan_id is required")
+    return workflow.execute(selected_plan, idempotency_key=idempotency_key).run
 
 
 @app.get("/api/v1/runs/{run_id}", dependencies=[Depends(require_local_token)])
@@ -259,7 +310,12 @@ def get_findings(run_id: UUID) -> object:
 @app.get("/api/v1/runs/{run_id}/manifest", dependencies=[Depends(require_local_token)])
 def get_manifest(run_id: UUID) -> object:
     state = workflow.get_run(run_id)
-    return {"run": state.run, "evidence": state.evidence}
+    return {"run": state.run, "manifest": state.manifest}
+
+
+@app.post("/api/v1/runs/{run_id}/cancel", status_code=status.HTTP_202_ACCEPTED, dependencies=[Depends(require_local_token)])
+def cancel_run(run_id: UUID) -> object:
+    return workflow.cancel_run(run_id)
 
 
 @app.get("/api/v1/runs/{run_id}/evidence", dependencies=[Depends(require_local_token)])

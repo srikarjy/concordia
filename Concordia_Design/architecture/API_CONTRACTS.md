@@ -49,6 +49,8 @@ All identifiers are opaque UUIDs, timestamps UTC ISO-8601, byte digests SHA-256 
 
 `QualityAcknowledgement`: acknowledgement ID, dataset ID, quality report ID, reviewed quality digest, the complete warning ID set, and UTC acknowledgement time. Acknowledgement records preserve review provenance; they never convert an ineligible or blocked quality report into an eligible dataset.
 
+`RunManifest`: run and plan IDs, input artifact ID/hash, plan hash, registered method ID/version, source commit, lock digest, runtime, peak memory, terminal status, result/diagnostic artifact IDs and hashes, split/calibration/missing-modality manifests, limitations, manifest digest, and creation time. `RunManifest` is published only after result and diagnostic artifacts are written and verified.
+
 `ResultRow`: evidence ID, metric, value or null, unit, denominator or null, uncertainty bounds or null, uncertainty method or null, calibration status or null, modality mask or null, applicability status, evidence artifact ID. Never substitute zero for missing. `Finding`: finding ID, check ID/version, severity, message, evidence IDs, limitation. `EvidenceBundle`: bundle ID, run ID, manifest digest, source and result refs, findings, approved chart specs, provenance, calibration and missing-modality summaries, limitations, bundle digest. `Explanation`: source bundle ID, provider/model version, claim array, verified evidence IDs, validation status, fallback status.
 
 ## Error envelope

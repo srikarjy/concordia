@@ -11,6 +11,8 @@ def test_health_and_capabilities() -> None:
         )
         assert capabilities.status_code == 200
         assert capabilities.json()["llm_runtime"] is False
+        assert "modality_adaptive_gated_linear_v1" in capabilities.json()["operations"]
+        assert "complete_modality_logistic_v1" in capabilities.json()["operations"]
 
 
 def test_workflow_requires_local_token() -> None:

@@ -13,6 +13,7 @@
     "/api/v1/analysis-plans": {},
     "/api/v1/analysis-plans/{plan_id}/approve": {},
     "/api/v1/runs": {},
+    "/api/v1/runs/{run_id}/cancel": {},
     "/api/v1/runs/{run_id}": {},
     "/api/v1/runs/{run_id}/results": {},
     "/api/v1/runs/{run_id}/findings": {},
