@@ -26,7 +26,8 @@ Concordia is a CPU-first observational multi-omics cohort analysis product for p
 - `uv run mypy packages services`: passed.
 - `uv run pip-audit --strict`: passed with no known vulnerabilities after upgrading pytest to 9.2.0.
 - `uv run alembic upgrade head` and `uv run alembic current`: passed; head `0001_foundation`.
-- `docker build --tag concordia:phase0 .`: passed on the local CPU container runtime.
+- `docker build --tag concordia:full-local .`: passed on the local CPU container runtime.
+- Final live smoke test: `/` served the scientist SPA, `/health/live` returned 200, and authenticated `/api/v1/capabilities` returned the registered operation; server was stopped afterward.
 - `uv run python scripts/run_synthetic_demo.py`: passed; one measured run completed in 7.5 ms on the development machine, with 2 held-out test rows. The proposed model did not improve over the majority baseline in this tiny fixture; no improvement claim is made.
 - Live local API smoke test: `/health/live`, `/health/ready`, and `/api/v1/capabilities` returned 200 responses; server stopped after verification.
 - Synthetic fixture: `tests/fixtures/synthetic_multiomics.json`; explicitly labeled synthetic and not a scientific result.
