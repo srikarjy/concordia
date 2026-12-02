@@ -15,6 +15,7 @@ from concordia_core import (
     WorkflowError,
     run_frozen_evaluation,
 )
+from concordia_core.explanations import deterministic_explanation, fallback_explanation
 from concordia_storage import SQLiteIngestionRepository, SQLiteMetadataStore
 from fastapi import (
     Body,
@@ -28,7 +29,7 @@ from fastapi import (
     UploadFile,
     status,
 )
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -38,7 +39,9 @@ _ingestion_repository = SQLiteIngestionRepository(_data_root / "metadata.sqlite3
 _worker = FakeWorker()
 workflow = ConcordiaWorkflow(_ingestion_repository)
 app = FastAPI(title="Concordia API", version="0.1.0")
-_web_root = Path("apps/web")
+_web_root = Path(os.environ.get("CONCORDIA_WEB_ROOT", "apps/web/dist"))
+if not _web_root.exists():
+    _web_root = Path("apps/web")
 
 
 class ProjectCreate(BaseModel):
@@ -346,36 +349,40 @@ def cancel_run(run_id: UUID) -> object:
 
 @app.get("/api/v1/runs/{run_id}/evidence", dependencies=[Depends(require_local_token)])
 def get_evidence(run_id: UUID) -> object:
-    return workflow.get_run(run_id).evidence
+    state = workflow.get_run(run_id)
+    evidence = workflow.get_verified_evidence(run_id)
+    return {"bundle": state.evidence, "evidence": evidence}
 
 
-@app.get(
-    "/api/v1/runs/{run_id}/report",
-    response_class=PlainTextResponse,
-    dependencies=[Depends(require_local_token)],
-)
-def get_report(run_id: UUID) -> str:
-    return workflow.get_run(run_id).report
+@app.get("/api/v1/evidence/search", dependencies=[Depends(require_local_token)])
+def search_evidence(
+    q: Annotated[str, Query(min_length=1, max_length=200)],
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+) -> list[dict[str, object]]:
+    return workflow.search_evidence(q, limit)
+
+
+@app.get("/api/v1/runs/{run_id}/report", dependencies=[Depends(require_local_token)])
+def get_report(
+    run_id: UUID,
+    report_format: Annotated[Literal["markdown", "html"], Query(alias="format")] = "markdown",
+) -> Response:
+    content = workflow.get_report(run_id, report_format)
+    media_type = "text/html" if report_format == "html" else "text/markdown"
+    return Response(content=content, media_type=media_type)
+
+
+@app.get("/api/v1/artifacts/{artifact_id}", dependencies=[Depends(require_local_token)])
+def get_artifact(artifact_id: UUID) -> Response:
+    content, media_type = workflow.get_verified_artifact(artifact_id)
+    return Response(content=content, media_type=media_type)
 
 
 @app.post("/api/v1/runs/{run_id}/explanations", dependencies=[Depends(require_local_token)])
 def explain(run_id: UUID, request: ExplanationRequest) -> dict[str, object]:
-    state = workflow.get_run(run_id)
-    if state.evidence is None:
-        raise WorkflowError("evidence bundle is unavailable")
-    return {
-        "source_bundle_id": state.evidence.bundle_id,
-        "provider": "deterministic-template",
-        "claims": [
-            {
-                "text": "The report contains computed benchmark metrics and explicit limitations.",
-                "evidence_ids": [],
-                "validation_status": "verified",
-            }
-        ],
-        "limitations": [
-            "This explanation adapter does not add numeric or causal claims.",
-            f"Question received: {request.question[:200]}",
-        ],
-        "fallback_status": "template",
-    }
+    evidence = workflow.get_verified_evidence(run_id)
+    try:
+        response = deterministic_explanation(evidence, request.question)
+    except Exception as exc:
+        response = fallback_explanation(evidence, f"Optional explanation validation failed: {type(exc).__name__}.")
+    return response.model_dump(mode="json")

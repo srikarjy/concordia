@@ -18,6 +18,11 @@ class FilesystemArtifactStore:
         destination = (self.root / f"{artifact_id}.bin").resolve()
         if destination.parent != self.root:
             raise ValueError("artifact path escaped managed root")
+        if destination.exists():
+            existing = destination.read_bytes()
+            if existing != payload:
+                raise FileExistsError("immutable artifact cannot be overwritten")
+            return digest
         temporary = self.root / f".{artifact_id}.tmp"
         temporary.write_bytes(payload)
         os.replace(temporary, destination)

@@ -21,7 +21,9 @@
     "/api/v1/runs/{run_id}/manifest": {},
     "/api/v1/runs/{run_id}/evidence": {},
     "/api/v1/runs/{run_id}/report": {},
-    "/api/v1/runs/{run_id}/explanations": {}
+    "/api/v1/runs/{run_id}/explanations": {},
+    "/api/v1/evidence/search": {},
+    "/api/v1/artifacts/{artifact_id}": {}
   },
   "x-phase": "0-foundation"
 }
