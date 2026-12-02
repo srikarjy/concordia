@@ -1,8 +1,41 @@
 {
   "name": "concordia-web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.5.0",
   "type": "module",
-  "scripts": {"build": "tsc --noEmit", "check": "node --check src/main.js"},
-  "devDependencies": {"typescript": "^5.7.0"}
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "generate:api": "python ../../scripts/export_openapi.py src/openapi.json && openapi-typescript src/openapi.json -o src/api.generated.ts"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@tanstack/react-query": "^5.90.16",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "react-hook-form": "^7.71.1",
+    "react-vega": "^8.0.0",
+    "openapi-typescript": "^7.9.1",
+    "vega": "^6.2.0",
+    "vega-lite": "^6.4.2",
+    "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.1",
+    "autoprefixer": "^10.4.21",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.2",
+    "jsdom": "^27.3.0",
+    "playwright": "^1.57.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.0",
+    "vite": "^7.2.6",
+    "vitest": "^4.0.15"
+  }
 }

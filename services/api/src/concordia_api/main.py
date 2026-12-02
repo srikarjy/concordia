@@ -39,7 +39,9 @@ _ingestion_repository = SQLiteIngestionRepository(_data_root / "metadata.sqlite3
 _worker = FakeWorker()
 workflow = ConcordiaWorkflow(_ingestion_repository)
 app = FastAPI(title="Concordia API", version="0.1.0")
-_web_root = Path("apps/web")
+_web_root = Path(os.environ.get("CONCORDIA_WEB_ROOT", "apps/web/dist"))
+if not _web_root.exists():
+    _web_root = Path("apps/web")
 
 
 class ProjectCreate(BaseModel):
