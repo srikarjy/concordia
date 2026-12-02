@@ -15,6 +15,7 @@ from concordia_core import (
     WorkflowError,
     run_frozen_evaluation,
 )
+from concordia_core.external_models import external_model_capabilities
 from concordia_storage import SQLiteIngestionRepository, SQLiteMetadataStore
 from fastapi import (
     Body,
@@ -167,6 +168,9 @@ def capabilities() -> dict[str, object]:
         "data_categories": [item.value for item in DataCategory],
         "operations": sorted(REGISTERED_METHODS),
         "llm_runtime": False,
+        "external_model_references": [
+            capability.model_dump(mode="json") for capability in external_model_capabilities()
+        ],
     }
 
 
