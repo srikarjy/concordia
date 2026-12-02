@@ -10,11 +10,14 @@ All identifiers are opaque UUIDs, timestamps UTC ISO-8601, byte digests SHA-256 
 | GET `/api/v1/capabilities` | none | supported schema/methods 200 | authenticated |
 | POST `/api/v1/projects` | name, purpose, data policy | project 201 | owner create |
 | GET `/api/v1/projects` | cursor, limit | permitted page 200 | membership |
+| GET `/api/v1/projects/{id}/datasets` | none | permitted dataset manifests 200 | membership |
+| GET `/api/v1/projects/{id}/runs` | none | permitted run summaries 200 | membership |
 | POST `/api/v1/projects/{id}/datasets` | multipart, metadata | manifest 201 | editor |
 | GET `/api/v1/datasets/{id}` | none | manifest 200 | member |
 | GET `/api/v1/datasets/{id}/quality` | none | QC report 200 | member |
 | POST `/api/v1/datasets/{id}/acknowledgements` | warning IDs, digest | `QualityAcknowledgement` 201 | human editor |
 | POST `/api/v1/analysis-plans` | dataset ID, operation ID, approved options | plan preview 201 | editor |
+| GET `/api/v1/analysis-plans/{id}` | none | immutable plan 200 | membership |
 | POST `/api/v1/analysis-plans/{id}/approve` | digest, confirmation | approved plan 200 | human editor |
 | POST `/api/v1/runs` | plan ID, idempotency key header | run 202 | human editor |
 | GET `/api/v1/runs/{id}` | none | run status 200 | member |
@@ -52,6 +55,8 @@ All identifiers are opaque UUIDs, timestamps UTC ISO-8601, byte digests SHA-256 
 `QualityAcknowledgement`: acknowledgement ID, dataset ID, quality report ID, reviewed quality digest, the complete warning ID set, and UTC acknowledgement time. Acknowledgement records preserve review provenance; they never convert an ineligible or blocked quality report into an eligible dataset.
 
 `RunManifest`: run and plan IDs, input artifact ID/hash, plan hash, registered method ID/version, source commit, lock digest, runtime, peak memory, terminal status, result/diagnostic artifact IDs and hashes, split/calibration/missing-modality manifests, limitations, manifest digest, and creation time. `RunManifest` is published only after result and diagnostic artifacts are written and verified.
+
+Phase 6 clients use the same `/api/v1` routes and `X-Concordia-Token` local authentication header. GET/HEAD requests may be retried by clients after transport or 502/503/504 failures; mutations are never silently retried. `POST /api/v1/runs` accepts an optional `Idempotency-Key` header and the server returns the existing run for the same approved plan/key. Clients must treat `401`, `403`, `404`, `409`, `413`, and `422` as explicit failures and must not infer scientific state from HTTP success alone.
 
 `ResultRow`: evidence ID, metric, value or null, unit, denominator or null, uncertainty bounds or null, uncertainty method or null, calibration status or null, modality mask or null, applicability status, evidence artifact ID. Never substitute zero for missing. `Finding`: stable finding ID, check ID/version, severity, reason, evidence references, limitation, and suggested review. Acknowledgement of a Phase 1 warning never changes a Phase 3 finding to a pass. `EvidenceBundle`: bundle ID, run ID, manifest digest, source and result refs, findings, provenance, calibration and missing-modality summaries, limitations, bundle digest, bundle/report artifact IDs and hashes. Evidence payloads are canonical JSON and are verified against every referenced artifact before export. `EvaluationResult`: frozen protocol ID/version, fixture set, precision/recall, false positives, missed blocking cases, runtime, memory, limitations, and result digest. `Explanation`: source bundle ID, provider/model version, claim array, verified evidence IDs, validation status, source status, and fallback status. Reports are deterministic and offline.
 

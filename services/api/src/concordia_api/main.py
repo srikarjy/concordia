@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, cast
 from uuid import UUID, uuid4
 
 from concordia_contracts import AnalysisPlan, DataCategory, ErrorBody, ErrorEnvelope, ModalitySpec
@@ -221,6 +221,22 @@ async def upload_dataset(
     return manifest
 
 
+@app.get("/api/v1/projects/{project_id}/datasets", dependencies=[Depends(require_local_token)])
+def list_datasets(project_id: UUID) -> list[object]:
+    if project_id not in workflow.projects:
+        raise WorkflowError("project not found")
+    return cast(list[object], [state.manifest for state in workflow.datasets.values() if state.manifest.project_id == project_id])
+
+
+@app.get("/api/v1/projects/{project_id}/runs", dependencies=[Depends(require_local_token)])
+def list_runs(project_id: UUID) -> list[object]:
+    if project_id not in workflow.projects:
+        raise WorkflowError("project not found")
+    dataset_ids = {state.manifest.dataset_id for state in workflow.datasets.values() if state.manifest.project_id == project_id}
+    plan_ids = {plan.plan_id for plan in workflow.plans.values() if plan.dataset_id in dataset_ids}
+    return cast(list[object], [state.run for state in workflow.runs.values() if state.run.plan_id in plan_ids])
+
+
 @app.get("/api/v1/datasets/{dataset_id}", dependencies=[Depends(require_local_token)])
 def get_dataset(dataset_id: UUID) -> object:
     return workflow._dataset(dataset_id).manifest
@@ -293,6 +309,11 @@ def approve_plan(
     if not digest or (request is not None and not request.confirmation):
         raise HTTPException(status_code=422, detail="plan approval requires digest and confirmation")
     return workflow.approve_plan(plan_id, digest)
+
+
+@app.get("/api/v1/analysis-plans/{plan_id}", dependencies=[Depends(require_local_token)])
+def get_plan(plan_id: UUID) -> object:
+    return cast(object, workflow._plan(plan_id))
 
 
 @app.post(

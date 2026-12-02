@@ -1,0 +1,7 @@
+sample_id,cohort,outcome,rna__gene_a,protein__protein_a
+synthetic-001,a,0,1.0,0.5
+synthetic-002,b,1,1.2,
+synthetic-003,c,0,1.4,0.7
+synthetic-004,d,1,1.6,0.8
+synthetic-005,e,0,1.8,0.9
+synthetic-006,f,1,2.0,1.0
