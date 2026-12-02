@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from concordia_core.external_models import (
     ExternalBenchmarkCitation,
     external_model_capabilities,
