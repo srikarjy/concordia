@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import pytest
-from pydantic import ValidationError
 
 from concordia_core.external_models import (
     ExternalBenchmarkCitation,
     external_model_capabilities,
     reference_record,
 )
+from pydantic import ValidationError
 
 
 def _citation(**overrides: object) -> dict[str, object]:
