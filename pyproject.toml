@@ -29,7 +29,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-pythonpath = ["packages/contracts/src", "packages/storage/src", "packages/core/src", "packages/sdk/src", "services/api/src", "services/cli/src", "services/mcp/src"]
+pythonpath = [".", "packages/contracts/src", "packages/storage/src", "packages/core/src", "packages/sdk/src", "services/api/src", "services/cli/src", "services/mcp/src"]
 testpaths = ["tests"]
 
 [tool.ruff]

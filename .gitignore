@@ -13,3 +13,7 @@ build/
 node_modules/
 frontend/dist/
 .DS_Store
+data/real/
+.playwright-data/
+apps/web/playwright-report/
+apps/web/test-results/

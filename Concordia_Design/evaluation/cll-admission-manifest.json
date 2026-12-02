@@ -1,0 +1,41 @@
+{
+  "dataset_id": "cll_mofa_bloodcancer_2017_ighv_v1",
+  "decision": "admitted_for_local_derived_feature_benchmark",
+  "citation": "Dietrich et al., Drug-perturbation-based stratification of blood cancer, J Clin Invest 2018, doi:10.1172/JCI93801",
+  "source_urls": [
+    "https://github.com/bioFAM/MOFAdata",
+    "https://bioconductor.org/packages/release/data/experiment/html/MOFAdata.html",
+    "https://bioconductor.org/packages/release/data/experiment/html/BloodCancerMultiOmics2017.html",
+    "https://muon.scverse.org/latest/tutorials/CLL.html"
+  ],
+  "source_archives": {
+    "MOFAdata_1.28.0.tar.gz": {
+      "sha256": "f379023cb2b0b5e3a83d6b19c23858142baa2f3890fde3d7d7f5fa4ea6e06b1c",
+      "license_metadata": "LGPL-3"
+    },
+    "BloodCancerMultiOmics2017_1.34.0.tar.gz": {
+      "sha256": "4f8a9b87293213ff58fe83aab22558c0ab4db9f11dc548de814508876a11e8b8",
+      "license_metadata": "LGPL (>= 3)"
+    }
+  },
+  "patient_counts": {
+    "source_cll": 200,
+    "labeled": 188,
+    "IGHV_mutated": 104,
+    "IGHV_unmutated": 84,
+    "IGHV_missing_excluded": 12
+  },
+  "modality_coverage": {
+    "rna": 136,
+    "methylation": 196,
+    "both_labeled": 126
+  },
+  "included_modalities": ["rna", "methylation"],
+  "excluded_modalities": ["drugs", "mutations"],
+  "target": "IGHV_status",
+  "target_assessment": "independent metadata field; labels M/U; 12 missing labels excluded",
+  "leakage_assessment": "mutation predictors and drug response excluded; target-like columns rejected; sample alignment checked across sources",
+  "privacy_assessment": "public processed package identifiers only; no direct identifiers; raw EGA accession not retrieved",
+  "resource_assessment": "bounded derived matrices; feature selection and normalization are fold-local; CPU-only",
+  "status": "admitted_with_local_only_derivation_and_no_raw_data_redistribution"
+}
