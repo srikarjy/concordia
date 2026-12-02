@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "data_category": "synthetic_multiomics",
+  "rows": [
+    {"sample_id": "synthetic-001", "rna": {"gene_a": 1.2}, "protein": {"protein_a": 0.8}, "outcome": 0},
+    {"sample_id": "synthetic-002", "rna": {"gene_a": 1.5}, "protein": null, "outcome": 1}
+  ],
+  "missing_modality_policy": "explicit_mask",
+  "note": "Synthetic fixture only; not a scientific result."
+}

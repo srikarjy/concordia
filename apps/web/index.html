@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Concordia local observational multi-omics workbench" />
+    <title>Concordia · Cohort workbench</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header">
+      <div class="brand" aria-label="Concordia home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>Concordia</span>
+      </div>
+      <p class="environment"><span class="status-dot" aria-hidden="true"></span>Local CPU workspace</p>
+    </header>
+
+    <main id="main-content" class="shell">
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Observational multi-omics</p>
+          <h1 id="page-title">From cohort table to defensible evidence.</h1>
+          <p class="lede">Bring a permitted derived-feature table, inspect its quality, and run a reproducible analysis with missing-modality awareness.</p>
+        </div>
+        <aside class="scope-note" aria-label="Scope boundary">
+          <strong>Scope boundary</strong>
+          <span>No raw sequences, direct identifiers, interventions, or causal claims.</span>
+        </aside>
+      </section>
+
+      <div id="global-status" class="status" role="status" aria-live="polite" hidden></div>
+
+      <nav class="steps" aria-label="Workflow progress">
+        <button class="step is-active" data-step="project" type="button"><span>01</span> Project</button>
+        <button class="step" data-step="dataset" type="button" disabled><span>02</span> Dataset</button>
+        <button class="step" data-step="quality" type="button" disabled><span>03</span> Quality</button>
+        <button class="step" data-step="analysis" type="button" disabled><span>04</span> Analysis</button>
+        <button class="step" data-step="results" type="button" disabled><span>05</span> Results</button>
+      </nav>
+
+      <section id="workspace" class="workspace" aria-label="Concordia workflow">
+        <article class="panel workflow-panel" data-panel="project" aria-labelledby="project-heading">
+          <div class="panel-heading"><div><p class="eyebrow">Start here</p><h2 id="project-heading">Create a research project</h2></div><span class="badge">Owner review</span></div>
+          <p class="muted">Record the observational question and data policy before a file is accepted.</p>
+          <form id="project-form" class="form-grid">
+            <div class="field full"><label for="project-name">Project name <span aria-hidden="true">*</span></label><input id="project-name" name="name" required maxlength="120" placeholder="Metabolic cohort pilot" aria-describedby="project-name-help" /><small id="project-name-help">Use a descriptive name; do not include participant identifiers.</small></div>
+            <div class="field full"><label for="project-purpose">Observational question <span aria-hidden="true">*</span></label><textarea id="project-purpose" name="purpose" required maxlength="1000" rows="3" placeholder="How robustly can cohort labels be estimated when one modality is missing?"></textarea></div>
+            <div class="field"><label for="data-category">Data category <span aria-hidden="true">*</span></label><select id="data-category" name="data_category" required><option value="synthetic_multiomics">Synthetic derived features</option><option value="public_derived_multiomics">Public derived features</option><option value="deidentified_derived_multiomics">De-identified derived features</option></select></div>
+            <label class="check full"><input id="scope-confirmation" name="scope_confirmation" type="checkbox" required /><span>I confirm this project uses permitted derived feature tables and contains no raw sequences, direct identifiers, sensitive clinical records, pathogens, or intervention data.</span></label>
+            <div class="form-actions full"><button class="button primary" type="submit">Create project <span aria-hidden="true">→</span></button></div>
+          </form>
+        </article>
+
+        <article class="panel workflow-panel" data-panel="dataset" aria-labelledby="dataset-heading" hidden>
+          <div class="panel-heading"><div><p class="eyebrow">Project intake</p><h2 id="dataset-heading">Add a synthetic cohort table</h2></div><span class="badge">Local upload</span></div>
+          <p class="muted">CSV only for this UI. Concordia keeps the original and normalized artifact hashes separate.</p>
+          <form id="dataset-form" class="form-grid">
+            <div class="field full"><label for="dataset-file">Local CSV or Parquet file <span aria-hidden="true">*</span></label><input id="dataset-file" name="file" type="file" accept=".csv,.parquet,text/csv,application/octet-stream" required aria-describedby="dataset-file-help" /><small id="dataset-file-help">Use a local permitted derived-feature table. The server validates size, encoding, columns, file signature, and scope.</small></div>
+            <div class="field"><label for="source-label">Source label</label><input id="source-label" name="source_label" value="local synthetic fixture" maxlength="120" /></div>
+            <div class="field"><label for="license-name">Dataset license <span aria-hidden="true">*</span></label><input id="license-name" name="license_name" required value="fixture-license" maxlength="120" /></div>
+            <div class="field"><label for="modality-ids">Declared modalities <span aria-hidden="true">*</span></label><input id="modality-ids" name="modality_ids" required value="rna,protein" pattern="[a-z0-9_,]+" /><small>Comma-separated IDs matching columns such as <code>rna__gene_a</code>.</small></div>
+            <div class="form-actions full"><button class="button ghost" data-back="project" type="button">Back</button><button class="button primary" type="submit">Validate and upload <span aria-hidden="true">→</span></button></div>
+          </form>
+        </article>
+
+        <article class="panel workflow-panel" data-panel="quality" aria-labelledby="quality-heading" hidden>
+          <div class="panel-heading"><div><p class="eyebrow">Quality ledger</p><h2 id="quality-heading">Review before analysis</h2></div><span id="quality-badge" class="badge">Loading</span></div>
+          <div id="quality-loading" class="empty-state"><span class="spinner" aria-hidden="true"></span><p>Fetching the dataset quality report…</p></div>
+          <div id="quality-content" hidden>
+            <div id="quality-summary" class="metric-grid"></div>
+            <div class="section-heading"><h3>Warnings and missingness</h3><p class="muted">Acknowledging a warning records review; it does not turn a blocked dataset into an eligible one.</p></div>
+            <div id="quality-warnings" class="warning-list"></div>
+            <form id="ack-form" class="acknowledge"><label class="check"><input id="acknowledge-warnings" type="checkbox" required /><span>I reviewed the quality warnings and understand that the report will preserve their limitations.</span></label><button class="button primary" type="submit">Acknowledge and configure analysis <span aria-hidden="true">→</span></button></form>
+          </div>
+        </article>
+
+        <article class="panel workflow-panel" data-panel="analysis" aria-labelledby="analysis-heading" hidden>
+          <div class="panel-heading"><div><p class="eyebrow">Frozen plan</p><h2 id="analysis-heading">Configure the CPU evaluation</h2></div><span class="badge">Human approval</span></div>
+          <p class="muted">The backend owns method registration and validation. This screen only submits declared choices.</p>
+          <form id="analysis-form" class="form-grid">
+            <div class="field"><label for="operation-id">Analysis method</label><select id="operation-id" name="operation_id"><option value="modality_adaptive_gated_fusion">Modality-adaptive gated fusion</option><option value="complete_modality_baseline">Complete-modality baseline</option><option value="modality_summaries">Modality summaries</option></select></div>
+            <div class="field"><label for="analysis-unit">Analysis unit</label><select id="analysis-unit" name="analysis_unit"><option value="cohort_row">Cohort row</option><option value="aggregate_group">Aggregate group</option></select></div>
+            <div class="field full"><label for="target-column">Declared target or label</label><input id="target-column" name="declared_target" value="cohort_label" maxlength="120" /><small>Must already be present in the validated dataset. Concordia will not infer a target.</small></div>
+            <fieldset class="field-group full"><legend>Missing modality policy</legend><label class="radio"><input type="radio" name="missing_modality_policy" value="mask_and_gate" checked /><span><strong>Mask and gate</strong><small>Use available modality representations and preserve the availability mask.</small></span></label><label class="radio"><input type="radio" name="missing_modality_policy" value="complete_case" /><span><strong>Complete cases only</strong><small>Exclude rows with missing modality blocks and report the denominator change.</small></span></label></fieldset>
+            <div id="plan-preview" class="plan-preview full" aria-live="polite"><span class="spinner" aria-hidden="true"></span>Preparing plan preview…</div>
+            <div class="form-actions full"><button class="button ghost" data-back="quality" type="button">Back</button><button class="button primary" type="submit">Approve plan and run <span aria-hidden="true">→</span></button></div>
+          </form>
+        </article>
+
+        <article class="panel workflow-panel" data-panel="results" aria-labelledby="results-heading" hidden>
+          <div class="panel-heading"><div><p class="eyebrow">Evidence review</p><h2 id="results-heading">Results and findings</h2></div><span id="run-badge" class="badge">Run status</span></div>
+          <div id="run-loading" class="empty-state"><span class="spinner" aria-hidden="true"></span><p>Waiting for the CPU worker to finish…</p></div>
+          <div id="results-content" hidden>
+            <div id="results-summary" class="metric-grid"></div>
+            <div class="section-heading"><h3>Findings</h3><p class="muted">Measurements and interpretations remain separate. Review limitations before exporting.</p></div>
+            <div id="findings-list" class="finding-list"></div>
+            <div class="results-actions"><button id="export-report" class="button primary" type="button">Export report <span aria-hidden="true">↓</span></button><button id="restart" class="button ghost" type="button">Start another project</button></div>
+            <p id="export-status" class="muted" role="status" aria-live="polite"></p>
+          </div>
+        </article>
+      </section>
+    </main>
+    <footer class="site-footer"><span>Concordia is an observational research workbench.</span><span>Evidence first · CPU first · Human review</span></footer>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

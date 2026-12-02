@@ -1,0 +1,12 @@
+{
+  "fixture_set": "development",
+  "seed": 17,
+  "cases": [
+    {"case_id": "dev-valid", "fault": null, "expected_block": false},
+    {"case_id": "dev-missingness-hidden", "fault": "missingness", "expected_block": true},
+    {"case_id": "dev-split-overlap", "fault": "split", "expected_block": true},
+    {"case_id": "dev-metadata-missing", "fault": "metadata", "expected_block": true},
+    {"case_id": "dev-denominator-mismatch", "fault": "denominator", "expected_block": true},
+    {"case_id": "dev-result-hash", "fault": "hash", "expected_block": true}
+  ]
+}

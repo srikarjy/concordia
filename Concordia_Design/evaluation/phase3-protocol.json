@@ -1,0 +1,29 @@
+{
+  "protocol_id": "concordia-credibility-v1",
+  "protocol_version": "1",
+  "scope": "CPU-first observational multi-omics credibility checks",
+  "seed": 17,
+  "development_fixture": "tests/fixtures/phase3/development.json",
+  "held_out_fixture": "tests/fixtures/phase3/held_out.json",
+  "rules": [
+    "CRED-MISSINGNESS-DISCLOSURE",
+    "CRED-COHORT-UNIT-CONSISTENCY",
+    "CRED-SPLIT-LEAKAGE",
+    "CRED-METADATA-COMPLETENESS",
+    "CRED-UNSUPPORTED-CONCLUSION",
+    "CRED-DENOMINATOR-MATCH",
+    "CRED-INPUT-VERSION",
+    "CRED-RESULT-HASH",
+    "CRED-CALIBRATION",
+    "CRED-REPRODUCIBILITY"
+  ],
+  "metrics": [
+    "precision",
+    "recall",
+    "false_positives",
+    "missed_blocking_cases",
+    "runtime_ms",
+    "peak_memory_kb"
+  ],
+  "policy": "Freeze this manifest and labels before inspecting held-out results; do not tune rules on held-out cases."
+}
