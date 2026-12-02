@@ -12,3 +12,7 @@
 **Stack:** GitHub Actions, Docker/Compose, pytest, Playwright, Ruff, mypy, dependency audit/SBOM tools (pip-audit, CycloneDX, Trivy), OpenTelemetry, structured logs, optional Prometheus/Grafana. Hosted deployment uses TLS boundary and private network.
 
 **Acceptance:** a clean checkout can run the synthetic workflow without GPU; all artifact hashes validate; reproducibility test passed; documented client compatibility; defect/benchmark outcomes recorded; release notes distinguish validated from planned claims.
+
+## Phase 7 implementation record
+
+The current Phase 7 branch freezes a synthetic engineering-validation protocol and records its exact fixture/protocol hashes, 60 method-condition-seed records, a deterministic SVG summary, a research report, reproducibility instructions, release notes, and explicit limitations. No public biological dataset was selected because the reviewed candidates still require a separate derived-feature, licensing, metadata-minimization, and alignment review. Consequently, real-data scientific validation is not claimed and the release recommendation is a prerelease research package rather than `v1.0.0`.

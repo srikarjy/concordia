@@ -1,0 +1,31 @@
+{
+  "protocol_id": "concordia-phase7-synthetic-v1",
+  "protocol_version": "1.0.0",
+  "date_frozen": "2026-12-02",
+  "status": "frozen_engineering_validation",
+  "primary_hypothesis": "A modality-adaptive CPU model with explicit availability masks can preserve useful predictive performance and report calibration when an input modality is unavailable on a small synthetic observational fixture.",
+  "primary_task": "Binary outcome prediction at the cohort-row level.",
+  "primary_metric": "accuracy on the fixed held-out cohort split",
+  "secondary_metrics": ["Brier score", "three-bin expected calibration error", "abstain rate", "missing-modality degradation", "runtime_ms", "peak_memory_kb"],
+  "dataset_eligibility": ["versioned synthetic fixture", "derived numeric modality blocks", "declared outcome", "no direct identifiers", "explicit modality metadata"],
+  "biological_unit": "synthetic cohort row; not a biological replicate claim",
+  "splits": "For each predeclared seed, shuffle cohort labels with a local seeded PRNG and assign 60% train, 20% calibration, and 20% held-out test cohorts. No row from a held-out cohort is used for fitting or calibration.",
+  "missing_modality_protocol": "Evaluate the observed fixture and fixed synthetic masks removing RNA, protein, or both before evaluation. Use identical masks for all predictive methods. Distinguish observed missingness from simulated removal.",
+  "methods": {
+    "cohort_summary_v1": "descriptive-only; not a predictive competitor",
+    "majority_class": "training-set prevalence baseline",
+    "complete_modality_logistic_v1": "registered CPU logistic baseline; not estimable when the held-out condition is incomplete",
+    "modality_adaptive_gated_linear_v1": "registered CPU mask-aware logistic model with explicit availability features",
+    "single_modality": "exploratory invocation using one declared modality; not a separate registered method"
+  },
+  "calibration": "Calibration threshold is fit on the calibration cohort only; ECE uses confidence bins [0,0.5), [0.5,0.75), [0.75,1.01).",
+  "uncertainty": "The registered result reports Brier/ECE and abstention summaries. No population confidence interval is claimed for the six-row fixture.",
+  "statistical_comparison": "Report per-seed descriptive values and ranges; do not run significance tests or claim superiority because the fixture is too small.",
+  "leakage_safeguards": ["cohort-level split", "training-only model fitting", "calibration-only threshold fitting", "no held-out transformation fitting", "credibility hash and split checks"],
+  "exclusion_criteria": ["missing outcome", "invalid modality declaration", "duplicate sample identifier", "blocked quality report", "any raw sequence or sensitive clinical record"],
+  "random_seeds": [17, 23, 31, 47, 59],
+  "hardware_record": "Record Python version, platform, CPU, and measured runtime/memory at execution.",
+  "stopping_rules": "Run all five seeds and all predeclared conditions; do not stop after favorable results.",
+  "inconclusive_criteria": ["fewer than three cohorts", "empty train/calibration/test split", "complete-case method not estimable", "any metric unavailable", "any credibility block", "results differ outside documented deterministic behavior"],
+  "real_data_status": "not_selected; public candidates require further licensing, metadata minimization, and aligned derived-feature review"
+}

@@ -1,0 +1,4995 @@
+{
+  "fixture_sha256": "0c5ed7913ceb3f341236dcf95647d2befc7c2179612b57ff2224730d2628a9db",
+  "limitations": [
+    "Synthetic six-row fixture only.",
+    "No real-data biological validation.",
+    "Per-seed values are descriptive and not inferential."
+  ],
+  "memory_measurement": "process-level ru_maxrss; not an isolated method allocation",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "protocol_id": "concordia-phase7-synthetic-v1",
+  "protocol_sha256": "a690c898633cbf38466f5d2d55bc52c1e57c4774dd2e94a053ac0838f3662cf7",
+  "python": "3.13.12 (main, Mar 25 2026, 02:48:22) [Clang 22.1.1 ]",
+  "records": [
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45072,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.486367,
+            "ece": 0.479894,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.478339,
+            "ece": 0.47772,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.6685955495339011,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.793226261240019,
+            "sample_id": "synthetic-005",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.369518,
+          "ece": 0.562315,
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.89,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45072,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.486367,
+            "ece": 0.479894,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.478339,
+            "ece": 0.47772,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.6685955495339011,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.793226261240019,
+            "sample_id": "synthetic-005",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.369518,
+          "ece": 0.562315,
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.701,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45072,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.367255,
+            "ece": 0.342425,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.8240386517177101,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          },
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.8886699109414308,
+            "sample_id": "synthetic-005",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.410348,
+          "ece": 0.356354,
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.776,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45072,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 1.0,
+            "ece": 1.0,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.968345,
+            "ece": 0.984037,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.816968,
+            "ece": 0.903859,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.9879762345094455,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.9932239678488268,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.981295,
+          "ece": 0.9906,
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 6.033,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45072,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 1.0,
+            "ece": 1.0,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.968345,
+            "ece": 0.984037,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.816968,
+            "ece": 0.903859,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.9879762345094455,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.9932239678488268,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.981295,
+          "ece": 0.9906,
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.792,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45072,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 1.0,
+            "ece": 1.0,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.72807,
+            "ece": 0.85327,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.9836005596250379,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.9905505744985785,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.97433,
+          "ece": 0.987076,
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.573,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45072,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.397123,
+            "ece": 0.377243,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.473409,
+            "ece": 0.457564,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.10191461825550265,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.0487230555445839,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.457657,
+          "ece": 0.424681,
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 5.953,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45072,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.397123,
+            "ece": 0.377243,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.473409,
+            "ece": 0.457564,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.10191461825550265,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.0487230555445839,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.457657,
+          "ece": 0.424681,
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 6.031,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45072,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.36478,
+            "ece": 0.338792,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.5748195141748487,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.2397671807294721,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.5,
+          "accuracy": 0.0,
+          "brier": 0.454186,
+          "ece": 0.667526,
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 5.804,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45088,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.840589,
+            "ece": 0.916712,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 1.0,
+            "brier": 0.02029,
+            "ece": 0.141962,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.4240981151181926,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.4754044875915246,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 1.0,
+          "accuracy": 1.0,
+          "brier": 0.202934,
+          "ece": 0.449751,
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 6.008,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45088,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.840589,
+            "ece": 0.916712,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 1.0,
+            "brier": 0.02029,
+            "ece": 0.141962,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.4240981151181926,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.4754044875915246,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 1.0,
+          "accuracy": 1.0,
+          "brier": 0.202934,
+          "ece": 0.449751,
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.997,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45104,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.592352,
+            "ece": 0.769644,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.7634627966667853,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.7047697628436881,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.539788,
+          "ece": 0.734116,
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.602,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45104,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.30546,
+            "ece": 0.291164,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.395904,
+            "ece": 0.41823,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 1
+            },
+            "p": 0.08643568482939902,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 1
+            },
+            "p": 0.2390664429124314,
+            "sample_id": "synthetic-002",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.293246,
+          "ece": 0.337249,
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.725,
+      "seed": 59,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45104,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.022,
+      "seed": 59,
+      "status": "measured"
+    },
+    {
+      "condition": "observed",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45120,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.420022,
+            "ece": 0.412337,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.12146862409879979,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.16605745675220657,
+            "sample_id": "synthetic-002",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.355107,
+          "ece": 0.356237,
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.914,
+      "seed": 59,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45136,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.410348,
+            "ece": 0.356354,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.367255,
+            "ece": 0.342425,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 1
+            },
+            "p": 0.8240386517177101,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 1
+            },
+            "p": 0.8886699109414308,
+            "sample_id": "synthetic-005",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.410348,
+          "ece": 0.356354,
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.751,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45136,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.022,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45136,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.367255,
+            "ece": 0.342425,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.8240386517177101,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          },
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.8886699109414308,
+            "sample_id": "synthetic-005",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.410348,
+          "ece": 0.356354,
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 6.007,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45136,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 1.0,
+            "ece": 1.0,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.97433,
+            "ece": 0.987076,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.72807,
+            "ece": 0.85327,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 1
+            },
+            "p": 0.9836005596250379,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 1
+            },
+            "p": 0.9905505744985785,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.97433,
+          "ece": 0.987076,
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.833,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45136,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.022,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45136,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 1.0,
+            "ece": 1.0,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.72807,
+            "ece": 0.85327,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.9836005596250379,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.9905505744985785,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.97433,
+          "ece": 0.987076,
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.614,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45168,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.5,
+            "accuracy": 0.0,
+            "brier": 0.454186,
+            "ece": 0.667526,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.36478,
+            "ece": 0.338792,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 1
+            },
+            "p": 0.5748195141748487,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 1
+            },
+            "p": 0.23976718072947223,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.5,
+          "accuracy": 0.0,
+          "brier": 0.454186,
+          "ece": 0.667526,
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 6.321,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45168,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 0.022,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.36478,
+            "ece": 0.338792,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.5748195141748487,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.2397671807294721,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.5,
+          "accuracy": 0.0,
+          "brier": 0.454186,
+          "ece": 0.667526,
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 5.721,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.539788,
+            "ece": 0.734116,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.592352,
+            "ece": 0.769644,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 1
+            },
+            "p": 0.7634627966667853,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 1
+            },
+            "p": 0.7047697628436881,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.539788,
+          "ece": 0.734116,
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.748,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.017,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.592352,
+            "ece": 0.769644,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.7634627966667853,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.7047697628436881,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.539788,
+          "ece": 0.734116,
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.566,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.355107,
+            "ece": 0.356237,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.420022,
+            "ece": 0.412337,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 1
+            },
+            "p": 0.12146862409879976,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 1
+            },
+            "p": 0.16605745675220654,
+            "sample_id": "synthetic-002",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.355107,
+          "ece": 0.356237,
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.702,
+      "seed": 59,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.021,
+      "seed": 59,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_protein_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.420022,
+            "ece": 0.412337,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.12146862409879979,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 1
+            },
+            "p": 0.16605745675220657,
+            "sample_id": "synthetic-002",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.355107,
+          "ece": 0.356237,
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.588,
+      "seed": 59,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.37822,
+            "ece": 0.358078,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.5,
+            "accuracy": 0.5,
+            "brier": 0.286878,
+            "ece": 0.115405,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 0
+            },
+            "p": 0.5923758512070683,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 0
+            },
+            "p": 0.638434177671015,
+            "sample_id": "synthetic-005",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.5,
+          "accuracy": 0.5,
+          "brier": 0.286878,
+          "ece": 0.115405,
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.63,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.014,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          },
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-005",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.277778,
+          "ece": 0.166667,
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.614,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 1.0,
+            "ece": 1.0,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.954325,
+            "ece": 0.976896,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.985083,
+            "ece": 0.992513,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 0
+            },
+            "p": 0.9920185791179377,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 0
+            },
+            "p": 0.9930076255218493,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.985083,
+          "ece": 0.992513,
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.621,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.017,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 1.0,
+            "ece": 1.0,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.977356,
+            "ece": 0.988613,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.9886131966885418,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.9886131966885418,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.977356,
+          "ece": 0.988613,
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 6.131,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.392641,
+            "ece": 0.377678,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.454861,
+            "ece": 0.424889,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 0
+            },
+            "p": 0.09887638475340241,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 0
+            },
+            "p": 0.05134548100475182,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.454861,
+          "ece": 0.424889,
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 5.864,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 0.021,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.277778,
+          "ece": 0.166667,
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 5.85,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.834151,
+            "ece": 0.913319,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 1.0,
+            "accuracy": 0.0,
+            "brier": 0.342045,
+            "ece": 0.584677,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 0
+            },
+            "p": 0.598748495703908,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 0
+            },
+            "p": 0.5706047658073349,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 1.0,
+          "accuracy": 0.0,
+          "brier": 0.342045,
+          "ece": 0.584677,
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 6.037,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.028,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.444444,
+          "ece": 0.666667,
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.831,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.336037,
+            "ece": 0.293321,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.33801,
+            "ece": 0.288654,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 1,
+              "rna": 0
+            },
+            "p": 0.21601254443565682,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 0
+            },
+            "p": 0.2066793129530436,
+            "sample_id": "synthetic-002",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.33801,
+          "ece": 0.288654,
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.929,
+      "seed": 59,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.026,
+      "seed": 59,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_rna_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-002",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.277778,
+          "ece": 0.166667,
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.946,
+      "seed": 59,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-005",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.277778,
+          "ece": 0.166667,
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 6.103,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.023,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          },
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-005",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.277778,
+          "ece": 0.166667,
+          "n": 2
+        },
+        "seed": 17,
+        "split": {
+          "calibration_cohorts": [
+            "c"
+          ],
+          "test_cohorts": [
+            "d",
+            "e"
+          ],
+          "train_cohorts": [
+            "a",
+            "b",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.799,
+      "seed": 17,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 1.0,
+            "ece": 1.0,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.977356,
+            "ece": 0.988613,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.977356,
+            "ece": 0.988613,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 0
+            },
+            "p": 0.9886131966885418,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 0
+            },
+            "p": 0.9886131966885418,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.977356,
+          "ece": 0.988613,
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.637,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.02,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 1.0,
+            "ece": 1.0,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.977356,
+            "ece": 0.988613,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.9886131966885418,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.9886131966885418,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.977356,
+          "ece": 0.988613,
+          "n": 2
+        },
+        "seed": 23,
+        "split": {
+          "calibration_cohorts": [
+            "e"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "d",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.993,
+      "seed": 23,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.277778,
+          "ece": 0.166667,
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 5.947,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 0.024,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-004",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.277778,
+          "ece": 0.166667,
+          "n": 2
+        },
+        "seed": 31,
+        "split": {
+          "calibration_cohorts": [
+            "f"
+          ],
+          "test_cohorts": [
+            "a",
+            "d"
+          ],
+          "train_cohorts": [
+            "b",
+            "c",
+            "e"
+          ]
+        }
+      },
+      "runtime_ms": 5.749,
+      "seed": 31,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.444444,
+          "ece": 0.666667,
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.641,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.018,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.0,
+            "brier": 0.444444,
+            "ece": 0.666667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.6666666664620965,
+            "sample_id": "synthetic-003",
+            "y": 0.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.0,
+          "brier": 0.444444,
+          "ece": 0.666667,
+          "n": 2
+        },
+        "seed": 47,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "c"
+          ],
+          "train_cohorts": [
+            "b",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.826,
+      "seed": 47,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "modality_adaptive_gated_linear_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "protein": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          },
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "protein": 0,
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-002",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.277778,
+          "ece": 0.166667,
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.785,
+      "seed": 59,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "complete_modality_logistic_v1",
+      "modalities": [
+        "rna",
+        "protein"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "complete_modality": {
+            "applicability_status": "not_estimable",
+            "n": 2
+          }
+        },
+        "limitations": [
+          "Complete-modality baseline is not estimable because test rows are missing a modality."
+        ],
+        "method": "complete_modality_logistic_v1",
+        "missing_modality": {
+          "protein": {
+            "applicability_status": "not_estimable"
+          },
+          "rna": {
+            "applicability_status": "not_estimable"
+          }
+        },
+        "modalities": [
+          "rna",
+          "protein"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "proposed": {
+          "applicability_status": "not_estimable",
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 0.022,
+      "seed": 59,
+      "status": "measured"
+    },
+    {
+      "condition": "simulated_both_missing",
+      "error": null,
+      "method": "single_modality_rna_exploratory",
+      "modalities": [
+        "rna"
+      ],
+      "peak_process_memory_kb": 45184,
+      "result": {
+        "baselines": {
+          "majority": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "calibration_threshold": 0.6,
+        "limitations": [
+          "Synthetic and small-fixture metrics are not evidence of superiority or biological validity."
+        ],
+        "method": "modality_adaptive_gated_linear_v1",
+        "missing_modality": {
+          "rna": {
+            "abstain_rate": 0.0,
+            "accuracy": 0.5,
+            "brier": 0.277778,
+            "ece": 0.166667,
+            "n": 2
+          }
+        },
+        "modalities": [
+          "rna"
+        ],
+        "n_rows": {
+          "calibration": 1,
+          "test": 2,
+          "train": 3
+        },
+        "predictions": [
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-001",
+            "y": 0.0
+          },
+          {
+            "modality_mask": {
+              "rna": 0
+            },
+            "p": 0.33333333353790345,
+            "sample_id": "synthetic-002",
+            "y": 1.0
+          }
+        ],
+        "proposed": {
+          "abstain_rate": 0.0,
+          "accuracy": 0.5,
+          "brier": 0.277778,
+          "ece": 0.166667,
+          "n": 2
+        },
+        "seed": 59,
+        "split": {
+          "calibration_cohorts": [
+            "d"
+          ],
+          "test_cohorts": [
+            "a",
+            "b"
+          ],
+          "train_cohorts": [
+            "c",
+            "e",
+            "f"
+          ]
+        }
+      },
+      "runtime_ms": 5.573,
+      "seed": 59,
+      "status": "measured"
+    }
+  ]
+}
