@@ -35,6 +35,14 @@ from concordia_contracts import (
 )
 
 from .credibility import run_credibility_checks
+from .evidence import (
+    build_evidence_payload,
+    canonical_json,
+    render_html,
+    render_markdown,
+    sha256_bytes,
+    verify_evidence_payload,
+)
 
 
 def _now() -> datetime:
@@ -81,6 +89,8 @@ class RunState:
     evidence: EvidenceBundle | None = None
     report: str = ""
     manifest: RunManifest | None = None
+    html_report: str = ""
+    evidence_payload: dict[str, Any] | None = None
 
 
 REGISTERED_METHODS: dict[str, tuple[str, str]] = {
@@ -451,6 +461,31 @@ class ConcordiaWorkflow:
                 )
                 if json.loads(result_bytes) != _json(payload.get("results", {})):
                     raise RuntimeError("persisted result artifact failed digest verification")
+            evidence_payload = payload.get("evidence_payload")
+            html_report = payload.get("html_report", "")
+            if evidence_payload is not None:
+                try:
+                    verify_evidence_payload(evidence_payload)
+                except (TypeError, ValueError, KeyError) as exc:
+                    raise RuntimeError("persisted evidence bundle failed verification") from exc
+                if evidence and evidence.bundle_artifact_id and evidence.bundle_sha256:
+                    bundle_bytes = self.repository.get_artifact(
+                        str(evidence.bundle_artifact_id), evidence.bundle_sha256
+                    )
+                    if json.loads(bundle_bytes) != evidence_payload:
+                        raise RuntimeError("persisted evidence bundle failed digest verification")
+                if evidence and evidence.markdown_report_artifact_id and evidence.markdown_report_sha256:
+                    report_bytes = self.repository.get_artifact(
+                        str(evidence.markdown_report_artifact_id), evidence.markdown_report_sha256
+                    )
+                    if report_bytes.decode() != payload.get("report", ""):
+                        raise RuntimeError("persisted markdown report failed digest verification")
+                if evidence and evidence.html_report_artifact_id and evidence.html_report_sha256:
+                    html_bytes = self.repository.get_artifact(
+                        str(evidence.html_report_artifact_id), evidence.html_report_sha256
+                    )
+                    if html_bytes.decode() != html_report:
+                        raise RuntimeError("persisted html report failed digest verification")
             self.runs[run.run_id] = RunState(
                 run,
                 payload.get("results", {}),
@@ -458,6 +493,8 @@ class ConcordiaWorkflow:
                 evidence,
                 payload.get("report", ""),
                 run_manifest,
+                html_report,
+                evidence_payload,
             )
 
     def _persist_plan(self, plan: AnalysisPlan) -> None:
@@ -477,6 +514,8 @@ class ConcordiaWorkflow:
                 "evidence": state.evidence.model_dump(mode="json") if state.evidence else None,
                 "report": state.report,
                 "manifest": state.manifest.model_dump(mode="json") if state.manifest else None,
+                "html_report": state.html_report,
+                "evidence_payload": state.evidence_payload,
             },
         )
 
@@ -636,23 +675,6 @@ class ConcordiaWorkflow:
             return self._finalize_terminal_run(
                 run, state, plan, "blocked", "CREDIBILITY_BLOCK", started, findings=blocking_findings
             )
-        bundle_payload = {"plan": _json(plan.model_dump()), "result": result, "findings": findings}
-        manifest_digest = _digest(bundle_payload)
-        bundle = EvidenceBundle(
-            bundle_id=uuid4(),
-            run_id=run_id,
-            manifest_digest=manifest_digest,
-            source_refs=(state.manifest.normalized_artifact_id,),
-            result_refs=(),
-            findings=tuple(UUID(item["finding_id"]) for item in findings if item.get("finding_id")),
-            chart_specs=(),
-            provenance={
-                "dataset_sha256": state.manifest.normalized_sha256,
-                "method": plan.operation_id,
-            },
-            limitations=tuple(item["limitation"] for item in findings if item.get("limitation")),
-            bundle_digest=_digest({"manifest_digest": manifest_digest, "result": result}),
-        )
         diagnostic_bytes = json.dumps(_json(findings), sort_keys=True, separators=(",", ":")).encode()
         result_artifact_id, diagnostic_artifact_id, manifest_id = uuid4(), uuid4(), uuid4()
         if self.repository is not None:
@@ -688,6 +710,75 @@ class ConcordiaWorkflow:
         }
         manifest_payload["manifest_digest"] = _digest(manifest_payload)
         manifest = RunManifest.model_validate(manifest_payload)
+        bundle_id = uuid4()
+        bundle_artifact_id, markdown_artifact_id, html_artifact_id = uuid4(), uuid4(), uuid4()
+        artifact_refs = [
+            {
+                "artifact_id": str(state.manifest.normalized_artifact_id),
+                "kind": "input",
+                "sha256": state.manifest.normalized_sha256,
+            },
+            {"artifact_id": str(result_artifact_id), "kind": "result", "sha256": _digest(result_bytes)},
+            {"artifact_id": str(diagnostic_artifact_id), "kind": "diagnostic", "sha256": _digest(diagnostic_bytes)},
+        ]
+        bundle_seed = EvidenceBundle(
+            bundle_id=bundle_id,
+            run_id=run_id,
+            manifest_digest=manifest.manifest_digest,
+            source_refs=(state.manifest.normalized_artifact_id,),
+            result_refs=(result_artifact_id,),
+            findings=tuple(UUID(item["finding_id"]) for item in findings if item.get("finding_id")),
+            chart_specs=(),
+            provenance={
+                "dataset_sha256": state.manifest.normalized_sha256,
+                "method": plan.operation_id,
+                "plan_hash": plan.plan_hash,
+            },
+            limitations=limitations,
+            bundle_digest="0" * 64,
+        )
+        evidence_payload = build_evidence_payload(
+            bundle=bundle_seed,
+            plan=_json(plan.model_dump()),
+            dataset=_json(state.manifest.model_dump()),
+            quality=_json(state.quality.model_dump()),
+            acknowledgement=(
+                _json(state.acknowledgement.model_dump()) if state.acknowledgement else None
+            ),
+            manifest=_json(manifest.model_dump()),
+            result=_json(result),
+            findings=_json(findings),
+            artifact_refs=artifact_refs,
+        )
+        markdown_report = render_markdown(evidence_payload)
+        html_report = render_html(evidence_payload)
+        bundle_bytes = json.dumps(evidence_payload, sort_keys=True, separators=(",", ":")).encode()
+        markdown_bytes = markdown_report.encode()
+        html_bytes = html_report.encode()
+        bundle = bundle_seed.model_copy(
+            update={
+                "bundle_digest": evidence_payload["bundle_digest"],
+                "bundle_artifact_id": bundle_artifact_id,
+                "bundle_sha256": sha256_bytes(bundle_bytes),
+                "markdown_report_artifact_id": markdown_artifact_id,
+                "markdown_report_sha256": sha256_bytes(markdown_bytes),
+                "html_report_artifact_id": html_artifact_id,
+                "html_report_sha256": sha256_bytes(html_bytes),
+                "created_at": _now(),
+            }
+        )
+        if self.repository is not None:
+            self.repository.put_artifact(str(bundle_artifact_id), bundle_bytes)
+            self.repository.put_artifact(str(markdown_artifact_id), markdown_bytes)
+            self.repository.put_artifact(str(html_artifact_id), html_bytes)
+            self.repository.index_evidence_document(
+                f"report:{run_id}", str(run_id), str(bundle_artifact_id), "report", "evidence report", markdown_report
+            )
+            for finding in findings:
+                self.repository.index_evidence_document(
+                    str(finding["finding_id"]), str(run_id), str(bundle_artifact_id), "finding",
+                    str(finding["check_id"]), str(finding["reason"]),
+                )
         run = run.model_copy(
             update={
                 "status": "published",
@@ -696,6 +787,10 @@ class ConcordiaWorkflow:
                 "run_manifest_id": manifest_id,
                 "result_artifact_id": result_artifact_id,
                 "diagnostic_artifact_id": diagnostic_artifact_id,
+                "evidence_bundle_id": bundle.bundle_id,
+                "evidence_artifact_id": bundle_artifact_id,
+                "markdown_report_artifact_id": markdown_artifact_id,
+                "html_report_artifact_id": html_artifact_id,
             }
         )
         run_state = RunState(
@@ -703,8 +798,10 @@ class ConcordiaWorkflow:
             result,
             findings,
             bundle,
-            self._render_report(state.manifest, result, findings, bundle),
+            markdown_report,
             manifest,
+            html_report,
+            evidence_payload,
         )
         self.runs[run_id] = run_state
         self._persist_run(run_state)
@@ -1090,6 +1187,99 @@ class ConcordiaWorkflow:
             return self.runs[run_id]
         except KeyError as exc:
             raise WorkflowError("run not found") from exc
+
+    def get_verified_evidence(self, run_id: UUID) -> dict[str, Any]:
+        state = self.get_run(run_id)
+        if state.run.status != "published" or state.evidence_payload is None:
+            raise WorkflowError("evidence bundle is unavailable for this run")
+        artifact_root = self.repository.artifacts.root if self.repository is not None else None
+        try:
+            verify_evidence_payload(state.evidence_payload, artifact_root)
+            if self.repository is not None and state.evidence is not None:
+                if state.evidence.bundle_artifact_id and state.evidence.bundle_sha256:
+                    bundle_bytes = self.repository.get_artifact(
+                        str(state.evidence.bundle_artifact_id), state.evidence.bundle_sha256
+                    )
+                    if canonical_json(json.loads(bundle_bytes)) != canonical_json(state.evidence_payload):
+                        raise ValueError("stored evidence bundle does not match verified state")
+                for artifact_id, expected_sha in (
+                    (state.evidence.markdown_report_artifact_id, state.evidence.markdown_report_sha256),
+                    (state.evidence.html_report_artifact_id, state.evidence.html_report_sha256),
+                ):
+                    if artifact_id and expected_sha:
+                        self.repository.get_artifact(str(artifact_id), expected_sha)
+        except (TypeError, ValueError, KeyError) as exc:
+            raise WorkflowError("evidence bundle failed verification") from exc
+        except OSError as exc:
+            raise WorkflowError("evidence artifact is unavailable") from exc
+        return state.evidence_payload
+
+    def get_report(self, run_id: UUID, report_format: Literal["markdown", "html"] = "markdown") -> str:
+        state = self.get_run(run_id)
+        self.get_verified_evidence(run_id)
+        if self.repository is not None and state.evidence is not None:
+            if report_format == "html":
+                artifact_id, expected_sha = (
+                    state.evidence.html_report_artifact_id,
+                    state.evidence.html_report_sha256,
+                )
+            else:
+                artifact_id, expected_sha = (
+                    state.evidence.markdown_report_artifact_id,
+                    state.evidence.markdown_report_sha256,
+                )
+            if artifact_id and expected_sha:
+                try:
+                    report_bytes = self.repository.get_artifact(str(artifact_id), expected_sha)
+                    return bytes(report_bytes).decode()
+                except (OSError, UnicodeDecodeError, ValueError) as exc:
+                    raise WorkflowError("report artifact failed verification") from exc
+        if report_format == "html":
+            return state.html_report
+        return state.report
+
+    def get_verified_artifact(self, artifact_id: UUID) -> tuple[bytes, str]:
+        if self.repository is None:
+            raise WorkflowError("managed artifact storage is unavailable")
+        for state in self.runs.values():
+            if state.run.status != "published" or state.evidence is None or state.manifest is None:
+                continue
+            refs: dict[UUID, tuple[str, str]] = {}
+            if state.evidence.bundle_artifact_id and state.evidence.bundle_sha256:
+                refs[state.evidence.bundle_artifact_id] = (state.evidence.bundle_sha256, "application/json")
+            if state.evidence.markdown_report_artifact_id and state.evidence.markdown_report_sha256:
+                refs[state.evidence.markdown_report_artifact_id] = (state.evidence.markdown_report_sha256, "text/markdown")
+            if state.evidence.html_report_artifact_id and state.evidence.html_report_sha256:
+                refs[state.evidence.html_report_artifact_id] = (state.evidence.html_report_sha256, "text/html")
+            if state.manifest.result_artifact_id and state.manifest.result_sha256:
+                refs[state.manifest.result_artifact_id] = (state.manifest.result_sha256, "application/json")
+            if artifact_id in refs:
+                expected_sha, content_type = refs[artifact_id]
+                try:
+                    return self.repository.get_artifact(str(artifact_id), expected_sha), content_type
+                except (OSError, ValueError) as exc:
+                    raise WorkflowError("artifact failed verification") from exc
+        raise WorkflowError("artifact is not an authorized published evidence artifact")
+
+    def search_evidence(self, query: str, limit: int = 20) -> list[dict[str, Any]]:
+        if self.repository is None or not query.strip():
+            return []
+        try:
+            candidates = self.repository.search_evidence(query.strip(), limit)
+        except Exception as exc:
+            raise WorkflowError("evidence search query is invalid") from exc
+        permitted: list[dict[str, Any]] = []
+        for item in candidates:
+            try:
+                run = self.get_run(UUID(str(item["run_id"])))
+                if run.run.status != "published" or run.evidence is None:
+                    continue
+                if str(run.evidence.bundle_artifact_id) != str(item["artifact_id"]):
+                    continue
+                permitted.append(item)
+            except (ValueError, WorkflowError):
+                continue
+        return permitted
 
     def cancel_run(self, run_id: UUID) -> Run:
         state = self.get_run(run_id)

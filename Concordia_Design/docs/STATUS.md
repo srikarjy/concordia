@@ -4,7 +4,7 @@
 
 - Scope reconciliation completed on 2026-11-29.
 - ADR-0001 records the approved multi-omics and ML direction.
-- Phase 0 completed previously; Phases 1 and 2 are implemented and audited. Phase 3 credibility checks and the frozen evaluation harness are implemented and audited on 2026-11-29. Phases 4–7 remain unadvanced.
+- Phase 0 completed previously; Phases 1 and 2 are implemented and audited. Phase 3 credibility checks and the frozen evaluation harness are implemented and audited on 2026-11-29. Phase 4 evidence/report/retrieval work is implemented on this branch; Phase 5–7 remain unadvanced.
 - Existing Concordia, BioLab MCP, GlucoPulse, and CellForge repositories are not used or modified.
 
 ## Scope decision
@@ -16,7 +16,7 @@ Concordia is a CPU-first observational multi-omics cohort analysis product for p
 - Phase 1: authenticated project creation, durable safe CSV/Parquet intake, declared modality specs, explicit availability and missingness masks, source/license metadata, original/normalized provenance hashes, missingness quality ledger, target-leakage guard, and restart-safe normalized artifacts.
 - Phase 2: implemented and audited on 2026-11-29. Phase 3 and later remain unadvanced.
 - Phase 3: implemented and audited on 2026-11-29. Versioned checks gate publication and the operator-only evaluation endpoint uses frozen development and held-out synthetic fixtures.
-- Phase 4: not advanced; export and explanation work remains deferred.
+- Phase 4: implemented and audited on 2026-12-02; optional external model execution remains disabled by design.
 - Phase 5: not advanced; Phase 1 upload/project boundary was corrected in the existing static workflow.
 - Phase 6: not audited or advanced in this Phase 1 change.
 - Phase 7: not audited or advanced in this Phase 1 change.
@@ -109,6 +109,42 @@ docker build --tag concordia:phase3-local .
 - Rule findings establish consistency and provenance gates over the artifacts they inspect; they do not establish causality, clinical utility, or scientific novelty.
 - Hosted RBAC, signed artifact attestations, distributed jobs, and later evidence/LLM or frontend phases remain out of scope.
 
+## Phase 4 acceptance audit
+
+| Criterion | Implementation location | Test evidence | Status |
+|---|---|---|---|
+| Immutable verified bundle for published runs | `packages/core/src/concordia_core/evidence.py`, `workflow.py`, `FilesystemArtifactStore` | `tests/test_phase4_evidence.py`; published-only gate, canonical digest, artifact hash checks, immutable overwrite test | Implemented |
+| Required provenance, plan, method, missingness, calibration, findings, limitations, and permitted results | `build_evidence_payload`, `EvidenceBundle` | `test_evidence_report_artifacts_search_and_explanation_contract` and existing Phase 2/3 tests | Implemented |
+| Deterministic offline Markdown and HTML reports | `evidence.py` templates and report API | report format/content assertions and full suite | Implemented |
+| SQLite FTS5 read-only retrieval over permitted evidence | migration `0003_evidence_fts.py`, storage repository, `/api/v1/evidence/search` | search/auth assertions in Phase 4 tests | Implemented |
+| Authorized, hash-verified artifact export | `workflow.get_verified_artifact`, `/api/v1/artifacts/{artifact_id}` | artifact API and tamper tests | Implemented |
+| Standalone bundle verification | `scripts/verify_evidence_bundle.py` | direct verifier test and documented command | Implemented |
+| Grounded explanation contract and fail-closed fallback | `packages/core/src/concordia_core/explanations.py` | fabricated citation, unsupported language, prompt-injection, and API fallback tests | Implemented; deterministic adapter only |
+| Restart and corruption behavior | durable run reload and verification on read | existing persistence tests plus Phase 4 tamper coverage | Implemented |
+| Phase 4 checks and documentation | README, API/backend/workflow docs, migration | 45 passed; Ruff and mypy clean; Alembic head `0003_evidence_fts`; pip-audit no known vulnerabilities; Docker image build passed | Implemented |
+
+### Phase 4 reproduction commands
+
+```bash
+export UV_CACHE_DIR="$PWD/.uv-cache"
+uv sync --locked
+uv run pytest -q
+uv run ruff check packages services tests scripts
+uv run mypy packages services
+uv run alembic upgrade head
+uv run alembic current
+uv run pip-audit --strict
+docker build --tag concordia:phase4-local .
+```
+
+The evidence verifier accepts a bundle artifact and the managed artifact directory:
+
+```bash
+uv run python scripts/verify_evidence_bundle.py .concordia/artifacts/<bundle-artifact-id>.bin --artifact-root .concordia/artifacts
+```
+
+Reports contain computed summaries only. Synthetic fixtures are not biological validation, and this phase establishes neither causation nor clinical utility. The optional language boundary is disabled; the deterministic report is the required fallback. The installed ECC trash-guard hook remains unavailable because its `ModuleNotFoundError` packaging defect causes a fail-open warning; a manual review of changed code, artifact path handling, suppression behavior, and tests was performed instead.
+
 ## Next ticket
 
-P4-01 — export bundle and template, after owner review of the Phase 3 acceptance evidence.
+P5-01 — guided UI and charts. Phase 5 was not started in this change.

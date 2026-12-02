@@ -101,7 +101,8 @@ def test_complete_synthetic_journey() -> None:
         assert manifest_response.json()["manifest"]["plan_hash"] == plan.json()["plan_hash"]
         report = client.get(f"/api/v1/runs/{run_id}/report", headers=headers)
         assert report.status_code == 200
-        assert "Missing-modality stress test" in report.text
+        assert "## Dataset and modalities" in report.text
+        assert "Missingness:" in report.text
         explanation = client.post(
             f"/api/v1/runs/{run_id}/explanations", headers=headers, json={"question": "Summarize"}
         )

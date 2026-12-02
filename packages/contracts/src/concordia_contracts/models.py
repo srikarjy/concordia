@@ -120,6 +120,10 @@ class Run(Contract):
     run_manifest_id: UUID | None = None
     result_artifact_id: UUID | None = None
     diagnostic_artifact_id: UUID | None = None
+    evidence_bundle_id: UUID | None = None
+    evidence_artifact_id: UUID | None = None
+    markdown_report_artifact_id: UUID | None = None
+    html_report_artifact_id: UUID | None = None
     idempotency_key: str | None = Field(default=None, max_length=200)
 
 
@@ -191,6 +195,37 @@ class EvidenceBundle(Contract):
     provenance: dict[str, str] = Field(default_factory=dict)
     limitations: tuple[str, ...] = ()
     bundle_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    bundle_artifact_id: UUID | None = None
+    bundle_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    markdown_report_artifact_id: UUID | None = None
+    markdown_report_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    html_report_artifact_id: UUID | None = None
+    html_report_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    created_at: datetime | None = None
+
+
+class EvidenceSearchResult(Contract):
+    evidence_id: str = Field(min_length=1, max_length=200)
+    run_id: UUID
+    excerpt: str = Field(min_length=1, max_length=1000)
+    source_type: Literal["report", "finding", "provenance"]
+    source_label: str = Field(min_length=1, max_length=200)
+    artifact_id: UUID
+
+
+class ExplanationClaim(Contract):
+    claim: str = Field(min_length=1, max_length=1000)
+    evidence_ids: tuple[str, ...] = Field(min_length=1)
+    validation_status: Literal["verified"]
+
+
+class ExplanationResponse(Contract):
+    source_bundle_id: UUID
+    provider: str = Field(min_length=1, max_length=120)
+    claims: tuple[ExplanationClaim, ...]
+    limitations: tuple[str, ...] = ()
+    source_status: Literal["verified", "fallback", "unavailable"]
+    fallback_status: Literal["not_used", "deterministic_template", "validation_failed", "unavailable"]
 
 
 class EvaluationResult(Contract):
