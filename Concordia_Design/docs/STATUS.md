@@ -2,9 +2,9 @@
 
 ## Current state
 
-- Scope reconciliation completed on 2026-11-29.
+- Scope reconciliation completed on 2026-11-29; Phase 7 package work is recorded on `feat/phase-7-research-release`.
 - ADR-0001 records the approved multi-omics and ML direction.
-- Phase 0 completed previously; Phases 1 and 2 are implemented and audited. Phase 3 credibility checks and the frozen evaluation harness are implemented and audited on 2026-11-29. Phase 4 evidence/report/retrieval work is implemented on this branch; Phase 5–7 remain unadvanced.
+- Phase 0 completed previously; Phases 1 and 2 are implemented and audited. Phase 3 credibility checks and the frozen evaluation harness are implemented and audited on 2026-11-29. Phase 4 evidence/report/retrieval work is implemented. Phase 5 is merged in `1d11e5b`; Phase 6 is implemented in `abcd4c1` and `4d5d8c7` with PR #2 open and not merged; Phase 7 is isolated from `4d5d8c7`.
 - Existing Concordia, BioLab MCP, GlucoPulse, and CellForge repositories are not used or modified.
 
 ## Scope decision
@@ -14,12 +14,12 @@ Concordia is a CPU-first observational multi-omics cohort analysis product for p
 ## Implemented local product
 
 - Phase 1: authenticated project creation, durable safe CSV/Parquet intake, declared modality specs, explicit availability and missingness masks, source/license metadata, original/normalized provenance hashes, missingness quality ledger, target-leakage guard, and restart-safe normalized artifacts.
-- Phase 2: implemented and audited on 2026-11-29. Phase 3 and later remain unadvanced.
+- Phase 2: implemented and audited on 2026-11-29.
 - Phase 3: implemented and audited on 2026-11-29. Versioned checks gate publication and the operator-only evaluation endpoint uses frozen development and held-out synthetic fixtures.
 - Phase 4: implemented and audited on 2026-12-02; optional external model execution remains disabled by design.
 - Phase 5: implemented and merged in `1d11e5b`; the React/Vite scientist workbench uses the canonical API and generated OpenAPI client schema.
-- Phase 6: implemented on `feat/phase-6-integration`; final verification evidence is recorded below. No Phase 7 work is included.
-- Phase 7: not audited or advanced in this Phase 1 change.
+- Phase 6: implemented on `feat/phase-6-integration`; final verification evidence is recorded below. GitHub reported no checks for the branch, so CI is not claimed.
+- Phase 7: frozen synthetic research package and release documentation are implemented below. Real biological validation remains incomplete.
 
 ## Phase 1 acceptance audit
 
@@ -148,6 +148,30 @@ Reports contain computed summaries only. Synthetic fixtures are not biological v
 ## Next ticket
 
 P7-01 — release and research package after owner review of Phase 6 evidence.
+
+## Phase 7 research-release audit
+
+### Baseline and dataset decision
+
+Phase 7 starts from Phase 6 tip `4d5d8c7eeebcc74ecd4cdd29a3c723e424199e4f` because Phase 6 PR #2 is not merged into `main`. The Phase 6 feature branch was pushed without rewriting history; GitHub reported no checks for that branch. Public repository candidates were reviewed, but no real dataset was admitted: the accessible candidates require additional derived-feature licensing, metadata-minimization, and sample-alignment review. Real-data biological validation is therefore **not verified**.
+
+### Frozen protocol and measured synthetic package
+
+| Requirement | Evidence | Status | Limitation |
+|---|---|---|---|
+| Versioned research protocol | `Concordia_Design/evaluation/phase7-protocol.json`; SHA-256 `a690c898633cbf38466f5d2d55bc52c1e57c4774dd2e94a053ac0838f3662cf7` | PASS | Synthetic protocol only |
+| Reproducible preprocessing/evaluation command | `scripts/run_phase7_evaluation.py` | PASS | Uses six-row fixture and backend method harness |
+| Public real-data evaluation | Research report and dataset search record | NOT VERIFIED | No approved derived-feature package selected |
+| Missing-modality experiments | 60 records, five seeds, four conditions in `phase7-synthetic.json` | PASS | Descriptive, two test rows per seed |
+| Calibration and uncertainty fields | Backend Brier/ECE, probabilities, masks, denominators | PARTIAL | No inferential intervals justified at n=6 |
+| Artifact/provenance preservation | Versioned result hashes and existing evidence verifier | PASS | Timing/RSS are machine-specific |
+| Cross-client Phase 6 contracts | Phase 6 SDK/CLI/MCP tests and in-process integration | PASS | Hosted MCP and live cross-process loopback remain unverified |
+| Browser E2E and axe checks | Repository inspection | NOT VERIFIED | No configured Playwright/axe execution script |
+| Release licensing | Repository inspection | PARTIAL | No repository license file; third-party data rights not inferred |
+
+### Release decision
+
+Software engineering readiness is **PARTIAL/PASS for local review**: the existing Phase 1–6 checks pass on their recorded commits and Phase 7 adds a reproducible synthetic package. Scientific validation readiness is **PARTIAL** because no real biological dataset was admitted and the synthetic result is inconclusive. A stable `v1.0.0` release is not justified; if the isolated branch is accepted, a prerelease research-package version such as `0.7.0-rc.1` is more accurate.
 
 ## Phase 6 integration audit and acceptance
 

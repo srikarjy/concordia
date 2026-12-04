@@ -1,0 +1,11 @@
+{
+  "protocol_id": "concordia-phase7-synthetic-v1",
+  "protocol_sha256": "a690c898633cbf38466f5d2d55bc52c1e57c4774dd2e94a053ac0838f3662cf7",
+  "fixture": "tests/fixtures/phase6_synthetic.csv",
+  "fixture_sha256": "0c5ed7913ceb3f341236dcf95647d2befc7c2179612b57ff2224730d2628a9db",
+  "result": "phase7-synthetic.json",
+  "figure": "phase7-synthetic-accuracy.svg",
+  "status": "engineering_validation_only",
+  "real_data_validation": "not_completed",
+  "reproduction_command": "UV_CACHE_DIR=.uv-cache uv run python scripts/run_phase7_evaluation.py"
+}

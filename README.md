@@ -1,42 +1,44 @@
 # Concordia
 
-![Phase 6](https://img.shields.io/badge/phase-6%20integration-2ea44f)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776ab?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-canonical%20API-009688?logo=fastapi&logoColor=white)
 ![CPU first](https://img.shields.io/badge/compute-CPU--first-6f42c1)
-![Local verification](https://img.shields.io/badge/verification-local%20tests%20recorded-2ea44f)
+![Status](https://img.shields.io/badge/status-research%20package-orange)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
 
-Concordia is a CPU-first observational multi-omics workbench for permitted derived feature tables. It connects bounded intake, missingness-aware analysis, independent credibility checks, and verifiable evidence through a React workbench, Python SDK, CLI, and read-only MCP server.
+Concordia is a CPU-first observational multi-omics research workbench for permitted derived feature tables. It connects bounded ingestion, missingness-aware analysis, credibility checks, verified evidence, and researcher-facing integrations without making clinical, causal, or biological-generalization claims.
 
 ## About
 
-Researchers can inspect how an observational multi-omics analysis was performed and whether its outputs are suitable for review. Concordia preserves modality availability masks, frozen plans, registered method versions, calibration and uncertainty fields, provenance hashes, credibility findings, and limitations from the API through every client.
+Concordia keeps modality availability, missingness masks, frozen analysis plans, registered method versions, calibration fields, provenance hashes, credibility findings, and artifact limitations visible from the FastAPI service through the React workbench, Python SDK, CLI, and read-only MCP server.
 
-The research direction is a modality-adaptive gated model under missing modalities with calibrated uncertainty. It remains an engineering hypothesis, not a novelty or biological-validation claim. Concordia is not a clinical decision system, causal inference engine, pathogen tool, sequence-design system, or unrestricted execution platform.
+## Research question
+
+Can a CPU-efficient modality-adaptive fusion model maintain useful predictive performance and calibration when one or more omics modalities are missing? The Phase 7 package freezes this question and its protocol, but the executed six-row synthetic evaluation is inconclusive and is not biological validation.
 
 ## Features
 
-- Bounded CSV/Parquet intake for synthetic, public-derived, or de-identified derived multi-omics data.
-- Quality and missingness reports with explicit warning acknowledgement and blocked states.
-- Human-approved immutable analysis plans and deterministic CPU execution with idempotent run starts.
-- Phase 3 credibility findings and Phase 4 hash-verified evidence bundles, Markdown/HTML reports, retrieval, and offline verification.
-- Phase 5 React/TypeScript workbench with accessible tables, charts, provenance, findings, and exports.
-- Phase 6 typed Python SDK, hierarchical CLI, and read-only MCP tools backed by the same FastAPI contracts.
+- Bounded CSV/Parquet intake with declared modality and data-policy metadata.
+- Quality, missingness, provenance, acknowledgement, and blocked-state handling.
+- Human-approved immutable plans and deterministic CPU execution.
+- Independent credibility findings and hash-verified evidence bundles/reports.
+- React/TypeScript scientist workbench with accessible tables and exports.
+- Typed Python SDK, hierarchical CLI, and read-only MCP tools using canonical API contracts.
+- Frozen synthetic evaluation protocol, versioned results, and reproducibility report.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  UI[React researcher workbench] --> API[FastAPI /api/v1 canonical contracts]
+  UI[React workbench] --> API[FastAPI canonical API]
   SDK[Python SDK] --> API
   CLI[Typer CLI] --> SDK
-  MCP[Read-only MCP server] --> SDK
+  MCP[Read-only MCP] --> SDK
   API --> WF[Workflow and credibility gates]
-  WF --> STORE[(SQLite metadata + managed artifacts)]
-  WF --> EVID[Verified evidence and deterministic reports]
+  WF --> DB[(SQLite metadata)]
+  WF --> EV[Verified evidence and reports]
 ```
 
-Clients do not calculate scientific results or access the database directly. The API reauthorizes object access, enforces scope and approval state, verifies artifacts, and returns stable error envelopes.
+Clients do not calculate scientific results or access storage directly. The server authorizes objects, enforces approvals and policy, verifies artifacts, and preserves blocked results.
 
 ## Quick start
 
@@ -46,8 +48,7 @@ Requirements: Python 3.12 or 3.13, `uv`, Node.js/npm for the frontend, and Docke
 export UV_CACHE_DIR="$PWD/.uv-cache"
 uv sync --locked
 uv run alembic upgrade head
-CONCORDIA_LOCAL_TOKEN=local-dev-token \
-  uv run uvicorn concordia_api.main:app --host 127.0.0.1 --port 8000
+CONCORDIA_LOCAL_TOKEN=local-dev-token uv run uvicorn concordia_api.main:app --host 127.0.0.1 --port 8000
 ```
 
 In another shell:
@@ -58,40 +59,52 @@ npm ci
 npm run dev
 ```
 
-Open the Vite URL or `http://127.0.0.1:8000/`. Local authentication uses the process-configured `X-Concordia-Token`; it is not hosted multi-user authorization.
+Authentication is the documented local single-user token boundary; hosted RBAC/OIDC is not implemented.
+
+## Reproducible example
+
+```bash
+export UV_CACHE_DIR="$PWD/.uv-cache"
+uv run python scripts/run_synthetic_demo.py
+uv run python scripts/run_phase7_evaluation.py
+uv run pytest -q
+```
+
+The evidence verifier independently checks a downloaded bundle and its referenced artifact hashes:
+
+```bash
+uv run python scripts/verify_evidence_bundle.py <bundle> --artifact-root .concordia/artifacts
+```
 
 ## Python SDK
 
 ```python
 from concordia_sdk import ConcordiaClient
 
-with ConcordiaClient("http://127.0.0.1:8000", "local-dev-token") as concordia:
-    capabilities = concordia.capabilities()
-    projects = concordia.list_projects()
-    print(capabilities.schema_version, [project.name for project in projects])
+with ConcordiaClient("http://127.0.0.1:8000", "local-dev-token") as client:
+    print(client.capabilities().schema_version)
+    print([project.name for project in client.list_projects()])
 ```
 
-The SDK exposes typed project, dataset, quality, plan, run, result, finding, manifest, evidence, report, artifact, and search operations. It has explicit authentication, authorization, validation, conflict, not-found, timeout, and transport exceptions. Only idempotent reads retry.
+The SDK exposes typed project, dataset, quality, plan, run, finding, manifest, evidence, report, artifact, and search operations. Reads retry within bounded limits; mutations require explicit caller actions.
 
 ## CLI
 
 ```bash
 export CONCORDIA_API_URL=http://127.0.0.1:8000
 export CONCORDIA_LOCAL_TOKEN=local-dev-token
-concordia --help
 concordia projects list --json
 concordia datasets quality DATASET_ID --json
-concordia plans show PLAN_ID --json
 concordia runs status RUN_ID --json
 concordia evidence export RUN_ID --output bundle.json --yes
 concordia evidence verify bundle.json --artifact-root .concordia/artifacts
 ```
 
-Mutating commands require explicit confirmation unless `--yes` is supplied. The CLI never approves or executes an analysis automatically and does not perform scientific calculations.
+Mutations require explicit confirmation or `--yes`; the CLI cannot approve or execute an analysis automatically.
 
 ## MCP
 
-The MCP server is local and read-only. It calls the canonical API through the SDK and exposes capabilities, projects, datasets, quality, runs, results, findings, manifests, evidence summaries, bounded evidence search, and deterministic report summaries. It cannot create or approve plans, start or cancel runs, modify datasets, execute code or SQL, read arbitrary paths, or bypass suppressed evidence.
+The local MCP server is read-only and exposes authorized project, dataset, quality, run, result, finding, manifest, evidence-summary, search, report-summary, and capability tools. It cannot create or approve plans, start or cancel runs, modify datasets, execute code or SQL, read arbitrary paths, or bypass suppressed evidence.
 
 ```bash
 CONCORDIA_API_URL=http://127.0.0.1:8000 \
@@ -99,58 +112,30 @@ CONCORDIA_LOCAL_TOKEN=local-dev-token \
 uv run python -m concordia_mcp.server
 ```
 
-Local MCP protocol registration is tested in this repository. Claude Code/Desktop configuration must follow the installed client’s documented local MCP settings. ChatGPT custom MCP requires an eligible account/workspace and an authenticated HTTPS endpoint; localhost support is not claimed. Use the SDK/CLI report export when hosted MCP is unavailable.
+Local protocol registration is tested in-repository. Remote Claude or ChatGPT connector support is not claimed; use an installed client’s current documentation and an authorized HTTPS deployment when available.
 
-## Reproducible example
+## Scientific methods and evaluation
 
-The synthetic fixture is `tests/fixtures/synthetic_multiomics.json`. The deterministic workflow demonstration is:
+Registered methods include `cohort_summary_v1` (descriptive), `complete_modality_logistic_v1`, and `modality_adaptive_gated_linear_v1`. Phase 7 ran 60 records across five fixed seeds and four modality conditions on the six-row synthetic fixture. In the observed condition, adaptive accuracy averaged 0.50 (range 0.00–1.00); under simulated protein, RNA, and both-modality missingness it averaged 0.20, 0.30, and 0.30 respectively. The complete-case method was unavailable under simulated missingness. These results are descriptive engineering checks, not evidence of superiority or biological validity.
 
-```bash
-export UV_CACHE_DIR="$PWD/.uv-cache"
-uv run python scripts/run_synthetic_demo.py
-uv run pytest -q
-uv run python -c 'from concordia_core import run_frozen_evaluation; import json; print(json.dumps({k: run_frozen_evaluation(k) for k in ("development", "held_out")}, indent=2, sort_keys=True))'
-```
-
-For a published run, `concordia evidence export` downloads the API-authorized bundle and `concordia evidence verify` independently checks its canonical digest and referenced artifact hashes. Synthetic values are engineering fixtures, not biological evidence.
-
-## Scientific evaluation
-
-The frozen credibility evaluation reports development and held-out fault fixtures separately. The recorded Phase 3 result was precision 1.0 and recall 1.0 for both fixture sets, with no false positives or missed blocking cases. The deterministic baseline detected development faults but missed held-out blocking faults. These are small synthetic rule-check evaluations, not population performance, clinical validation, causality, or proof of model superiority.
+See [the research report](Concordia_Design/evaluation/PHASE7_RESEARCH_REPORT.md), [the frozen protocol](Concordia_Design/evaluation/phase7-protocol.json), and [the reproducibility guide](Concordia_Design/docs/REPRODUCIBILITY.md).
 
 ## Limitations
 
-- Fixtures are small and synthetic; no biological or clinical validation is claimed.
-- The product is associational and cannot establish causation or recommend treatment.
-- Local authentication is a single-user token boundary; hosted RBAC/OIDC is not implemented.
-- Execution is local and CPU-first; distributed scheduling and hard-kill recovery are outside this phase.
-- Optional language explanations remain deterministic and evidence-bound; no external model is required.
-- MCP remote/hosted client compatibility depends on the actual client, account, HTTPS, and authorization configuration.
+No real public dataset is included in the Phase 7 evaluation. The six-row fixture has very small held-out denominators, and no confidence interval or inferential claim is justified. Local authentication, distributed execution, hosted RBAC, browser E2E, and axe accessibility automation remain limited or unconfigured. Concordia does not support raw sequence, pathogen, clinical-action, causal, or unrestricted model workflows.
+
+## Project structure
+
+- `packages/`: contracts, workflow, SDK, CLI, and MCP packages.
+- `services/`: FastAPI service and migrations.
+- `apps/web/`: React/Vite workbench.
+- `Concordia_Design/`: scope, architecture, protocols, reports, and status.
+- `scripts/`: reproducible demos, evaluation, and evidence verification.
 
 ## Roadmap
 
-- Phase 1 — ingestion and quality ledger: complete.
-- Phase 2 — approved deterministic analysis runtime: complete.
-- Phase 3 — credibility checks and frozen evaluation: complete.
-- Phase 4 — evidence, reports, retrieval, and verification: complete.
-- Phase 5 — scientist-facing workbench: complete.
-- Phase 6 — SDK, CLI, and read-only MCP integrations: complete locally; hosted/remote MCP clients remain unverified.
-- Phase 7 — release and research package: not started.
+Phases 1–5 are implemented locally, Phase 6 is implemented on its feature branch with PR #2 awaiting merge, and Phase 7 is an isolated research-package branch. Stable `v1.0.0` readiness is not claimed because real biological validation is incomplete.
 
 ## Contributing and license
 
-Run the verification commands below before submitting changes. Preserve scope boundaries, evidence provenance, and explicit blocked states. Do not add raw sequence, pathogen, clinical-action, causal, arbitrary-code, or unrestricted model functionality.
-
-```bash
-export UV_CACHE_DIR="$PWD/.uv-cache"
-uv sync --locked
-uv run pytest -q
-uv run ruff check packages services tests scripts
-uv run mypy packages services
-uv run alembic upgrade head
-uv run alembic current
-uv run pip-audit --strict
-docker build --tag concordia:phase6-local .
-```
-
-No license file is currently present in the repository. Add an owner-approved license before redistributing the project.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Run the locked Python and frontend checks before submitting changes. No license file is currently present; redistribution rights for third-party data must not be inferred.
