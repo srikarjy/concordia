@@ -17,8 +17,8 @@ Concordia is a CPU-first observational multi-omics cohort analysis product for p
 - Phase 2: implemented and audited on 2026-11-29. Phase 3 and later remain unadvanced.
 - Phase 3: implemented and audited on 2026-11-29. Versioned checks gate publication and the operator-only evaluation endpoint uses frozen development and held-out synthetic fixtures.
 - Phase 4: implemented and audited on 2026-12-02; optional external model execution remains disabled by design.
-- Phase 5: not advanced; Phase 1 upload/project boundary was corrected in the existing static workflow.
-- Phase 6: not audited or advanced in this Phase 1 change.
+- Phase 5: implemented and merged in `1d11e5b`; the React/Vite scientist workbench uses the canonical API and generated OpenAPI client schema.
+- Phase 6: implemented on `feat/phase-6-integration`; final verification evidence is recorded below. No Phase 7 work is included.
 - Phase 7: not audited or advanced in this Phase 1 change.
 
 ## Phase 1 acceptance audit
@@ -147,4 +147,38 @@ Reports contain computed summaries only. Synthetic fixtures are not biological v
 
 ## Next ticket
 
-P5-01 — guided UI and charts. Phase 5 was not started in this change.
+P7-01 — release and research package after owner review of Phase 6 evidence.
+
+## Phase 6 integration audit and acceptance
+
+### Baseline audit
+
+At the Phase 6 branch start, the API already owned all scientific state transitions, credibility gates, and evidence verification. The SDK had only capabilities, project creation/listing, upload, quality, acknowledgement, plan creation/approval, run start, and Markdown report methods with untyped `Any` responses and no exception taxonomy. The CLI exposed four flat commands. The MCP server exposed four direct `httpx` read tools and had no bounded collection, quality, result, manifest, evidence, or search tools. Existing MCP registration coverage asserted only tool names.
+
+### Implemented
+
+- Typed SDK transport with context-manager cleanup, bounded timeouts, GET-only retries, stable exception classes, typed contract parsing, safe idempotency-key run starts, report/artifact export, and evidence retrieval.
+- Canonical API collection/read routes for project datasets, project runs, and analysis-plan retrieval.
+- Hierarchical CLI commands for projects, datasets, plans, runs, evidence export, and offline bundle verification; JSON output and explicit mutation confirmation are supported.
+- Read-only MCP tools for capabilities, projects, datasets, quality, runs, results, findings, manifests, evidence summaries, bounded search, and deterministic report summaries.
+- Cross-client contract tests for authentication errors, mutation retry behavior, collection authorization, CLI discovery, and MCP tool registration.
+- README, usage, API contract, security, phase, and status documentation updated without changing the scientific scope.
+
+### Verification record
+
+- `UV_CACHE_DIR="$PWD/.uv-cache" uv sync --locked`: passed.
+- `uv run pytest -q`: 49 passed, 3 existing FastAPI/Starlette deprecation warnings.
+- `uv run ruff check packages services tests scripts`: passed.
+- `uv run mypy packages services`: passed with no issues in 21 source files.
+- `git diff --check`: passed.
+- `uv run alembic upgrade head && uv run alembic current`: passed; `0003_evidence_fts (head)`.
+- `uv run pip-audit --strict`: passed; no known vulnerabilities. The first sandboxed attempt was DNS-blocked and was rerun with network permission.
+- `docker build --tag concordia:phase6-local .`: passed on the local CPU container runtime.
+- `cd apps/web && npm ci && npm test -- --run && npm run build`: passed; 2 frontend tests and production build passed. Existing jsdom canvas and Rollup bundle-size warnings remain non-failing.
+- `uv run python -m concordia_cli.main --help`: passed and displayed the hierarchical Phase 6 command tree.
+- `uv run python -m concordia_cli.main evidence verify /private/tmp/concordia-phase6-inprocess-bundle-2.json --json`: passed; 3 artifacts verified.
+- MCP stdio protocol harness: initialized successfully with protocol `2025-11-25`, discovered 12 read-only tools.
+- `CONCORDIA_INPROCESS=1 CONCORDIA_DATA_ROOT=/private/tmp/concordia-phase6-inprocess-2 CONCORDIA_PHASE6_OUTPUT=/private/tmp/concordia-phase6-inprocess-bundle-2.json uv run python scripts/run_phase6_integration.py`: passed against the real FastAPI application. One warning, published run, 2 SDK result rows, 2 MCP result rows, 3 SDK findings, 3 MCP findings, 2,071-character report, and independent bundle verification `verified: true` over 3 artifacts.
+- A separate live Uvicorn/HTTPX replay was attempted, but this execution environment terminated or isolated loopback server processes after health probing. No live-network success is claimed; the recorded cross-client replay uses FastAPI TestClient against the actual routes and schemas.
+
+Hosted Claude, ChatGPT, and remote MCP connections remain unverified and are not advertised as supported integrations.

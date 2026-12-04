@@ -1,4 +1,5 @@
 """Export the real FastAPI schema for the scientist workbench client."""
+# ruff: noqa: E402, I001
 
 from __future__ import annotations
 
