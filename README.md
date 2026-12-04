@@ -144,7 +144,7 @@ The real-data benchmark is one public processed CLL cohort and does not establis
 
 ## Roadmap
 
-Phases 1–5 are implemented locally, Phase 6 is implemented on its feature branch with PR #2 awaiting merge, and Phase 7 real-data validation is isolated on `research/real-data-validation`. The CLL result is informative but does not justify stable `v1.0.0` or model-superiority claims.
+Phases 1–5 are merged in `main`; Phase 6 and Phase 7 remain open in PRs #2 and #3. Real-data validation is recorded in `d2de316`, and the independent scientific audit is recorded in `abe0ee3` on `audit/cll-scientific-validation`. These changes are ready for dependency-aware integration after the preceding PRs merge. The CLL result is informative but does not justify stable `v1.0.0` or model-superiority claims.
 
 ## Contributing and license
 
