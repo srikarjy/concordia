@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import platform
+import re
 import resource
 import sys
 import time
@@ -14,13 +16,14 @@ from typing import Any
 import numpy as np
 import polars as pl
 
-DATA_DIR = Path("data/real/cll")
+DATA_DIR = Path(os.environ.get("CONCORDIA_CLL_DATA_DIR", "data/real/cll"))
 PROTOCOL = Path("Concordia_Design/evaluation/cll-protocol.json")
 MANIFEST = Path("Concordia_Design/evaluation/cll-admission-manifest.json")
-OUTPUT = Path("Concordia_Design/evaluation/results/cll-real-data.json")
-FIGURE = Path("Concordia_Design/evaluation/results/cll-real-data-auroc.svg")
+OUTPUT = Path(os.environ.get("CONCORDIA_CLL_OUTPUT", "Concordia_Design/evaluation/results/cll-real-data.json"))
+FIGURE = Path(os.environ.get("CONCORDIA_CLL_FIGURE", "Concordia_Design/evaluation/results/cll-real-data-auroc.svg"))
 SEEDS = (17, 23, 31, 47, 59)
 TOP_K = 64
+_TARGET_LIKE_FEATURE = re.compile(r"(?:^|[_-])(ighv|outcome|label|target|status)(?:$|[_-])", re.IGNORECASE)
 
 
 def _sha256(path: Path) -> str:
@@ -34,9 +37,31 @@ def _peak_memory_kb() -> int:
 
 def _read_matrix(path: Path) -> tuple[list[str], np.ndarray]:
     table = pl.read_csv(path, separator="\t", null_values=[""])
+    if "sample_id" not in table.columns:
+        raise ValueError(f"{path} is missing the sample_id column")
+    feature_names = [name for name in table.columns if name != "sample_id"]
+    target_like = [name for name in feature_names if _TARGET_LIKE_FEATURE.search(name)]
+    if target_like:
+        raise ValueError(f"{path} contains target-like feature columns: {target_like}")
     ids = table.get_column("sample_id").to_list()
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"{path} contains duplicate sample IDs")
     values = table.drop("sample_id").cast(pl.Float64).to_numpy()
     return [str(item) for item in ids], values
+
+
+def _validate_alignment(*id_sets: list[str]) -> None:
+    if not id_sets or any(len(ids) != len(set(ids)) for ids in id_sets):
+        raise ValueError("sample IDs must be unique in every input")
+    first = id_sets[0]
+    if any(ids != first for ids in id_sets[1:]):
+        raise ValueError("sample IDs are not aligned across real-data inputs")
+
+
+def _assert_disjoint_ids(train_ids: list[str], test_ids: list[str]) -> None:
+    overlap = set(train_ids).intersection(test_ids)
+    if overlap:
+        raise ValueError(f"training/test patient overlap detected: {sorted(overlap)[:5]}")
 
 
 def _stratified_folds(y: np.ndarray, seed: int, n_folds: int = 5) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -192,8 +217,7 @@ def main() -> None:
     ids_methylation, methylation = _read_matrix(DATA_DIR / "methylation.tsv")
     metadata = pl.read_csv(DATA_DIR / "metadata.tsv", separator="\t")
     ids = metadata.get_column("sample_id").to_list()
-    if ids_rna != ids_methylation or ids_rna != ids:
-        raise RuntimeError("sample IDs are not aligned across real-data inputs")
+    _validate_alignment(ids_rna, ids_methylation, ids)
     y = metadata.get_column("outcome").to_numpy().astype(int)
     both_available = (~np.isnan(rna).all(axis=1)) & (~np.isnan(methylation).all(axis=1))
     conditions = {

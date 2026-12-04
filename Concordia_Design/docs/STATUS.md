@@ -167,11 +167,12 @@ Phase 7 starts from Phase 6 tip `4d5d8c7eeebcc74ecd4cdd29a3c723e424199e4f` becau
 | Artifact/provenance preservation | Versioned result hashes and existing evidence verifier | PASS | Timing/RSS are machine-specific |
 | Cross-client Phase 6 contracts | Phase 6 SDK/CLI/MCP tests and in-process integration | PASS | Hosted MCP and live cross-process loopback remain unverified |
 | Browser E2E and axe checks | `npm run test:e2e`: 4 passed (desktop and mobile Chromium) against isolated Uvicorn/Vite servers | PASS locally | CI workflow added; hosted CI result pending |
+| Independent CLL audit | `CLL_INDEPENDENT_AUDIT.md`, `cll-independent-audit.json`, five integrity/leakage tests | PASS with methodological limits | Same evaluator was rerun; no independent estimator reimplementation |
 | Release licensing | Repository inspection | PARTIAL | No repository license file; third-party data rights not inferred |
 
 ### Release decision
 
-Software engineering readiness is **PASS locally / CI pending**: prior Phase 1–6 checks pass on their recorded commits, Phase 7 adds a reproducible real-data package, and the browser/axe suite passes locally. Scientific validation readiness is **PARTIAL**: the CLL result is cohort-specific and does not establish biological generalization or superiority. A stable `v1.0.0` release is not justified; a prerelease research package remains more accurate.
+Software engineering readiness is **PASS locally / CI pending**: prior Phase 1–6 checks pass on their recorded commits, Phase 7 adds a reproducible real-data package, and the browser/axe suite passes locally. The independent audit confirms numeric reproducibility and fold-local preprocessing, but classifies interval coverage and independent estimator replication as partial/not verified. Scientific validation readiness is **PARTIAL**: the CLL result is cohort-specific and does not establish biological generalization or superiority. A stable `v1.0.0` release is not justified; a prerelease research package remains more accurate.
 
 ## Phase 6 integration audit and acceptance
 

@@ -1,0 +1,48 @@
+{
+  "dataset_id": "cll_mofa_bloodcancer_2017_ighv_v1",
+  "identical_complete_population_auroc_methods": [
+    "complete_case_logistic_v1",
+    "concatenated_logistic_v1",
+    "concatenated_mask_indicators_v1",
+    "modality_adaptive_gated_linear_v1"
+  ],
+  "input_sha256": {
+    "metadata": "7c7220d4210b8315705dd656f4e77626796781e412df3a4e00b3be1c505b162f",
+    "methylation": "1d1a9470b23d12ac02b040397a9029a4f33e460908568c13003cd7af4a629e3d",
+    "rna": "21c80937e5fb70dd01d3302981c69ece4cc2f5c2767c9bef37d1339d740aef8e"
+  },
+  "integrity_checks": {
+    "modality_row_alignment": true,
+    "raw_ega_retrieved": false,
+    "source_archives_are_pinned_in_manifest": true,
+    "target_like_feature_headers_rejected_by_reader": true,
+    "unique_sample_ids": true
+  },
+  "interval_assessment": {
+    "finding": "The artifact intervals are patient bootstrap intervals averaged over five seed-specific pooled out-of-fold predictions.",
+    "not_claimed": "They are not formal confidence intervals for an independently sampled biological population or independent replication across seeds.",
+    "status": "PARTIAL"
+  },
+  "patient_accounting": {
+    "both_available": 126,
+    "labeled": 188,
+    "methylation_available": 184,
+    "negative_IGHV_unmutated": 84,
+    "positive_IGHV_mutated": 104,
+    "rna_available": 127,
+    "source_cll": 200
+  },
+  "permutation_control": {
+    "interpretation": "metric-level label permutation control; not a substitute for refitting every permutation",
+    "null_max_auroc": 0.5607457797933988,
+    "null_mean_auroc": 0.4977759637188208,
+    "null_min_auroc": 0.44090702947845806,
+    "observed_auroc": 0.8481431090954901,
+    "permutations": 100
+  },
+  "reproduction_assessment": {
+    "limitation": "This audit verifies hashes and rerunnable behavior; it is not an independent reimplementation of every estimator.",
+    "status": "NUMERICALLY_REPRODUCIBLE_WITH_SAME_IMPLEMENTATION"
+  },
+  "source_input_hashes_match_result_artifact": true
+}
