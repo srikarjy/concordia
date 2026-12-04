@@ -1,0 +1,10 @@
+.git
+.venv
+.uv-cache
+data/real
+apps/web/node_modules
+apps/web/dist
+apps/web/playwright-report
+apps/web/test-results
+**/__pycache__
+**/*.pyc
