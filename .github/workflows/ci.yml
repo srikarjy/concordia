@@ -7,9 +7,6 @@ on:
 jobs:
   python:
     runs-on: ubuntu-latest
-    env:
-      CONCORDIA_DATA_ROOT: ${{ runner.temp }}/concordia-pytest
-      CONCORDIA_ALEMBIC_DATABASE_URL: sqlite:///${{ runner.temp }}/concordia-migrations/metadata.sqlite3
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -22,8 +19,12 @@ jobs:
       - name: prepare isolated databases
         shell: bash
         run: |
-          rm -rf "$CONCORDIA_DATA_ROOT" "${RUNNER_TEMP}/concordia-migrations"
-          mkdir -p "$CONCORDIA_DATA_ROOT" "${RUNNER_TEMP}/concordia-migrations"
+          export CONCORDIA_DATA_ROOT="$RUNNER_TEMP/concordia-pytest"
+          export CONCORDIA_ALEMBIC_DATABASE_URL="sqlite:///$RUNNER_TEMP/concordia-migrations/metadata.sqlite3"
+          rm -rf "$CONCORDIA_DATA_ROOT" "$RUNNER_TEMP/concordia-migrations"
+          mkdir -p "$CONCORDIA_DATA_ROOT" "$RUNNER_TEMP/concordia-migrations"
+          echo "CONCORDIA_DATA_ROOT=$CONCORDIA_DATA_ROOT" >> "$GITHUB_ENV"
+          echo "CONCORDIA_ALEMBIC_DATABASE_URL=$CONCORDIA_ALEMBIC_DATABASE_URL" >> "$GITHUB_ENV"
       - run: uv run pytest -q
       - run: uv run ruff check packages services tests scripts
       - run: uv run mypy packages services
