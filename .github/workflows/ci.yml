@@ -1,4 +1,4 @@
-name: ci
+name: Concordia verification
 
 on:
   push:
@@ -9,13 +9,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v6
         with:
           version: "0.11.2"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
       - run: uv sync --locked
-      - run: uv run ruff check packages services tests
+      - name: prepare isolated databases
+        shell: bash
+        run: |
+          export CONCORDIA_DATA_ROOT="$RUNNER_TEMP/concordia-pytest"
+          export CONCORDIA_ALEMBIC_DATABASE_URL="sqlite:///$RUNNER_TEMP/concordia-migrations/metadata.sqlite3"
+          rm -rf "$CONCORDIA_DATA_ROOT" "$RUNNER_TEMP/concordia-migrations"
+          mkdir -p "$CONCORDIA_DATA_ROOT" "$RUNNER_TEMP/concordia-migrations"
+          echo "CONCORDIA_DATA_ROOT=$CONCORDIA_DATA_ROOT" >> "$GITHUB_ENV"
+          echo "CONCORDIA_ALEMBIC_DATABASE_URL=$CONCORDIA_ALEMBIC_DATABASE_URL" >> "$GITHUB_ENV"
+      - run: uv run pytest -q
+      - run: uv run ruff check packages services tests scripts
       - run: uv run mypy packages services
-      - run: uv run pytest
+      - run: uv run alembic upgrade head && uv run alembic upgrade head
+      - run: uv run alembic current
       - run: uv run pip-audit --strict
       - name: secret scan
         shell: bash
@@ -25,3 +39,30 @@ jobs:
             exit 1
           fi
       - run: docker build --tag concordia:ci .
+
+  frontend-and-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.2"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm test -- --run
+        working-directory: apps/web
+      - run: npm run build
+        working-directory: apps/web
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run test:e2e
+        working-directory: apps/web

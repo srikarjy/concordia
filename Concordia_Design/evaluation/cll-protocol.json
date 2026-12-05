@@ -1,0 +1,21 @@
+{
+  "protocol_id": "concordia-cll-ighv-v1",
+  "version": "1.0.0",
+  "date_frozen": "2026-12-02",
+  "dataset_id": "cll_mofa_bloodcancer_2017_ighv_v1",
+  "unit": "patient",
+  "target": "IGHV_status; M=1 and U=0",
+  "primary_metric": "AUROC",
+  "secondary_metrics": ["balanced_accuracy", "Brier score", "10-bin ECE", "runtime_ms", "peak_process_memory_kb"],
+  "models": ["majority_class_v1", "rna_only_logistic_v1", "methylation_only_logistic_v1", "concatenated_logistic_v1", "concatenated_mask_indicators_v1", "complete_case_logistic_v1", "modality_adaptive_gated_linear_v1"],
+  "folding": "five-fold stratified patient-level cross-validation repeated at fixed seeds 17,23,31,47,59; no donor grouping is needed because this is a patient-level cohort",
+  "preprocessing": "within each training fold, select top 64 features by training variance per modality, fit training means and standard deviations, then transform validation patients; unavailable modalities remain masked",
+  "missingness": ["natural package missingness", "complete both-modality population", "simulated RNA missing", "simulated methylation missing", "simulated both missing"],
+  "calibration": "Brier score and fixed 10-bin ECE; no post-hoc calibration tuning",
+  "uncertainty": "descriptive 1,000-resample patient bootstrap intervals only when pooled out-of-fold support is adequate; repeated seeds are not independent biological replicates",
+  "hyperparameter_budget": "fixed L2=1.0 logistic penalty and 1,000 gradient iterations; no result-driven tuning",
+  "leakage_controls": ["exclude drugs and mutation features", "reject target-like feature headers", "stable ID intersection check", "fold-local feature selection and normalization", "held-out labels used only for metrics"],
+  "resource_limits": {"cpu_only": true, "max_memory_mb": 2048, "max_runtime_seconds": 300},
+  "inconclusive_criteria": ["missing class support in a held-out fold", "non-finite metric", "input alignment or checksum failure", "no evidence that a difference is stable across seeds"],
+  "status": "frozen_before_real_data_model_comparison"
+}

@@ -24,6 +24,7 @@ Can a CPU-efficient modality-adaptive fusion model maintain useful predictive pe
 - React/TypeScript scientist workbench with accessible tables and exports.
 - Typed Python SDK, hierarchical CLI, and read-only MCP tools using canonical API contracts.
 - Frozen synthetic evaluation protocol, versioned results, and reproducibility report.
+- Admitted CLL real-data benchmark for IGHV classification using pinned public processed RNA/methylation packages, fold-local preprocessing, and missing-modality experiments.
 
 ## Architecture
 
@@ -76,6 +77,13 @@ The evidence verifier independently checks a downloaded bundle and its reference
 uv run python scripts/verify_evidence_bundle.py <bundle> --artifact-root .concordia/artifacts
 ```
 
+The real-data benchmark is reproduced locally without committing source matrices:
+
+```bash
+Rscript scripts/fetch_cll_dataset.R data/real/cll
+UV_CACHE_DIR=.uv-cache uv run python scripts/run_cll_evaluation.py
+```
+
 ## Python SDK
 
 ```python
@@ -120,9 +128,11 @@ Registered methods include `cohort_summary_v1` (descriptive), `complete_modality
 
 See [the research report](Concordia_Design/evaluation/PHASE7_RESEARCH_REPORT.md), [the frozen protocol](Concordia_Design/evaluation/phase7-protocol.json), and [the reproducibility guide](Concordia_Design/docs/REPRODUCIBILITY.md).
 
+The admitted CLL benchmark uses 188 labeled patients (104 IGHV-mutated, 84 unmutated) from 200 CLL records. On the 126-patient paired complete population, adaptive mean AUROC was 0.849 [descriptive bootstrap interval 0.777–0.913], versus 0.852 [0.780–0.916] for RNA-only logistic and 0.849 for concatenated logistic. Under natural missingness across all 188 labeled patients, adaptive AUROC was 0.724 [0.642–0.798]. These are cohort-specific predictive results, not clinical validation, biological mechanism, novelty, or superiority claims. See [the CLL report](Concordia_Design/evaluation/CLL_REAL_DATA_REPORT.md), [independent audit](Concordia_Design/evaluation/CLL_INDEPENDENT_AUDIT.md), [admission manifest](Concordia_Design/evaluation/cll-admission-manifest.json), and [related-work audit](Concordia_Design/evaluation/RELATED_WORK_AND_DATASETS.md).
+
 ## Limitations
 
-No real public dataset is included in the Phase 7 evaluation. The six-row fixture has very small held-out denominators, and no confidence interval or inferential claim is justified. Local authentication, distributed execution, hosted RBAC, browser E2E, and axe accessibility automation remain limited or unconfigured. Concordia does not support raw sequence, pathogen, clinical-action, causal, or unrestricted model workflows.
+The real-data benchmark is one public processed CLL cohort and does not establish external biological generalization. The six-row fixture remains an engineering check. Local authentication, distributed execution, hosted RBAC, and clinical utility remain limited. Concordia does not support raw sequence, pathogen, clinical-action, causal, or unrestricted model workflows.
 
 ## Project structure
 
@@ -134,7 +144,7 @@ No real public dataset is included in the Phase 7 evaluation. The six-row fixtur
 
 ## Roadmap
 
-Phases 1–5 are implemented locally, Phase 6 is implemented on its feature branch with PR #2 awaiting merge, and Phase 7 is an isolated research-package branch. Stable `v1.0.0` readiness is not claimed because real biological validation is incomplete.
+Phases 1–5 are merged in `main`; Phase 6 and Phase 7 remain open in PRs #2 and #3. Real-data validation is recorded in `d2de316`, and the independent scientific audit is recorded in `abe0ee3` on `audit/cll-scientific-validation`. These changes are ready for dependency-aware integration after the preceding PRs merge. The CLL result is informative but does not justify stable `v1.0.0` or model-superiority claims.
 
 ## Contributing and license
 

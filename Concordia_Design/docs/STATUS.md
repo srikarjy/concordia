@@ -153,7 +153,7 @@ P7-01 — release and research package after owner review of Phase 6 evidence.
 
 ### Baseline and dataset decision
 
-Phase 7 starts from Phase 6 tip `4d5d8c7eeebcc74ecd4cdd29a3c723e424199e4f` because Phase 6 PR #2 is not merged into `main`. The Phase 6 feature branch was pushed without rewriting history; GitHub reported no checks for that branch. Public repository candidates were reviewed, but no real dataset was admitted: the accessible candidates require additional derived-feature licensing, metadata-minimization, and sample-alignment review. Real-data biological validation is therefore **not verified**.
+Phase 7 starts from Phase 6 tip `4d5d8c7eeebcc74ecd4cdd29a3c723e424199e4f` because Phase 6 PR #2 is not merged into `main`. The Phase 6 feature branch was pushed without rewriting history; Phase 7 PR #3 has passing recorded Python checks. The `research/real-data-validation` branch admits a local-only CLL IGHV benchmark from pinned processed packages; no raw data are committed or redistributed.
 
 ### Frozen protocol and measured synthetic package
 
@@ -161,17 +161,18 @@ Phase 7 starts from Phase 6 tip `4d5d8c7eeebcc74ecd4cdd29a3c723e424199e4f` becau
 |---|---|---|---|
 | Versioned research protocol | `Concordia_Design/evaluation/phase7-protocol.json`; SHA-256 `a690c898633cbf38466f5d2d55bc52c1e57c4774dd2e94a053ac0838f3662cf7` | PASS | Synthetic protocol only |
 | Reproducible preprocessing/evaluation command | `scripts/run_phase7_evaluation.py` | PASS | Uses six-row fixture and backend method harness |
-| Public real-data evaluation | Research report and dataset search record | NOT VERIFIED | No approved derived-feature package selected |
+| Public real-data evaluation | `cll-admission-manifest.json`, retrieval script, CLL report, versioned JSON result | PASS with local-only restriction | No raw EGA data; package/data redistribution rights require separate review |
 | Missing-modality experiments | 60 records, five seeds, four conditions in `phase7-synthetic.json` | PASS | Descriptive, two test rows per seed |
 | Calibration and uncertainty fields | Backend Brier/ECE, probabilities, masks, denominators | PARTIAL | No inferential intervals justified at n=6 |
 | Artifact/provenance preservation | Versioned result hashes and existing evidence verifier | PASS | Timing/RSS are machine-specific |
 | Cross-client Phase 6 contracts | Phase 6 SDK/CLI/MCP tests and in-process integration | PASS | Hosted MCP and live cross-process loopback remain unverified |
-| Browser E2E and axe checks | Repository inspection | NOT VERIFIED | No configured Playwright/axe execution script |
+| Browser E2E and axe checks | `npm run test:e2e`: 4 passed (desktop and mobile Chromium) against isolated Uvicorn/Vite servers | PASS locally | CI workflow added; hosted CI result pending |
+| Independent CLL audit | `CLL_INDEPENDENT_AUDIT.md`, `cll-independent-audit.json`, five integrity/leakage tests | PASS with methodological limits | Same evaluator was rerun; no independent estimator reimplementation |
 | Release licensing | Repository inspection | PARTIAL | No repository license file; third-party data rights not inferred |
 
 ### Release decision
 
-Software engineering readiness is **PARTIAL/PASS for local review**: the existing Phase 1–6 checks pass on their recorded commits and Phase 7 adds a reproducible synthetic package. Scientific validation readiness is **PARTIAL** because no real biological dataset was admitted and the synthetic result is inconclusive. A stable `v1.0.0` release is not justified; if the isolated branch is accepted, a prerelease research-package version such as `0.7.0-rc.1` is more accurate.
+Software engineering readiness is **PASS locally / CI pending**: prior Phase 1–6 checks pass on their recorded commits, Phase 7 adds a reproducible real-data package, and the browser/axe suite passes locally. The independent audit confirms numeric reproducibility and fold-local preprocessing, but classifies interval coverage and independent estimator replication as partial/not verified. Scientific validation readiness is **PARTIAL**: the CLL result is cohort-specific and does not establish biological generalization or superiority. A stable `v1.0.0` release is not justified; a prerelease research package remains more accurate.
 
 ## Phase 6 integration audit and acceptance
 
