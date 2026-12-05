@@ -48,6 +48,7 @@ Requirements: Python 3.12 or 3.13, `uv`, Node.js/npm for the frontend, and Docke
 ```bash
 export UV_CACHE_DIR="$PWD/.uv-cache"
 uv sync --locked
+mkdir -p .concordia
 uv run alembic upgrade head
 CONCORDIA_LOCAL_TOKEN=local-dev-token uv run uvicorn concordia_api.main:app --host 127.0.0.1 --port 8000
 ```
@@ -68,6 +69,7 @@ Authentication is the documented local single-user token boundary; hosted RBAC/O
 export UV_CACHE_DIR="$PWD/.uv-cache"
 uv run python scripts/run_synthetic_demo.py
 uv run python scripts/run_phase7_evaluation.py
+CONCORDIA_INPROCESS=1 uv run python scripts/run_phase6_integration.py
 uv run pytest -q
 ```
 
@@ -144,7 +146,7 @@ The real-data benchmark is one public processed CLL cohort and does not establis
 
 ## Roadmap
 
-Phases 1–5 are merged in `main`; Phase 6 and Phase 7 remain open in PRs #2 and #3. Real-data validation is recorded in `d2de316`, and the independent scientific audit is recorded in `abe0ee3` on `audit/cll-scientific-validation`. These changes are ready for dependency-aware integration after the preceding PRs merge. The CLL result is informative but does not justify stable `v1.0.0` or model-superiority claims.
+Phases 1–7 and the audited CLL validation are merged in `main` at the v0.8.0 release commit. The CLL result is informative but does not justify stable `v1.0.0` or model-superiority claims. See the [public demo walkthrough](docs/DEMO.md) and [deployment guidance](docs/DEPLOYMENT.md).
 
 ## Contributing and license
 
